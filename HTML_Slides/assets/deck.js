@@ -158,6 +158,7 @@
   // ---------------------------------------------------------------- generated slides
   const ICON_IN = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path fill="#fff" d="M6.6 9.4h2.7V18H6.6zM8 5.2a1.55 1.55 0 1 1 0 3.1 1.55 1.55 0 0 1 0-3.1zM10.9 9.4h2.6v1.2h.04c.36-.68 1.24-1.4 2.56-1.4 2.74 0 3.24 1.8 3.24 4.14V18h-2.7v-4.1c0-.98-.02-2.24-1.36-2.24-1.37 0-1.58 1.07-1.58 2.17V18h-2.7z"/></svg>';
   const ICON_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="none" stroke="#E4405F" stroke-width="2.2"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="#E4405F" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="#E4405F"/></svg>';
+  const ICON_YT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4.5" width="22" height="15" rx="4.2" fill="#FF0000"/><path fill="#fff" d="M9.8 8.6v6.8l5.9-3.4z"/></svg>';
 
   function partMotif(n) {
     // faint decorative motif on the title slide, one per part
@@ -215,6 +216,7 @@
           <div class="social stack" style="gap:6px; align-items:center">
             <a href="https://www.linkedin.com/in/christophweisser/" target="_blank" rel="noopener">${ICON_IN}christophweisser</a>
             <a href="https://www.instagram.com/christoph.j.weisser/" target="_blank" rel="noopener">${ICON_IG}christoph.j.weisser</a>
+            <a href="https://www.youtube.com/@christoph.j.weisser" target="_blank" rel="noopener">${ICON_YT}@christoph.j.weisser</a>
           </div>
         </div>
         <div>
