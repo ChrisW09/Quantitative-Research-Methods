@@ -216,7 +216,7 @@
           <div class="social stack" style="gap:6px; align-items:center">
             <a href="https://www.linkedin.com/in/christophweisser/" target="_blank" rel="noopener">${ICON_IN}christophweisser</a>
             <a href="https://www.instagram.com/christoph.j.weisser/" target="_blank" rel="noopener">${ICON_IG}christoph.j.weisser</a>
-            <a href="https://www.youtube.com/@christoph.j.weisser" target="_blank" rel="noopener">${ICON_YT}@christoph.j.weisser</a>
+            <a href="https://www.youtube.com/@profweisser" target="_blank" rel="noopener">${ICON_YT}@profweisser</a>
           </div>
         </div>
         <div>
