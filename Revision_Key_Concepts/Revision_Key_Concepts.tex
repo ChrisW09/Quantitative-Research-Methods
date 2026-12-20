@@ -2,18 +2,20 @@
 
 % ============================================================================
 % Quantitative Research -- Revision: Key Concepts of the Course
-% A 90-minute revision of the Python introduction and of Parts 1--5.
-% Every number on the slides is reproduced by Revision_Key_Concepts.py;
-% the figures are drawn by make_figures.py (images/) or re-used from the
-% image folders of Parts 3 and 5.
+% A revision of the Python introduction and of Parts 1--5 that recalls the
+% key ideas rather than the details. Every section
+%   * opens with the course roadmap, a guiding question and its key ideas,
+%   * shows one key idea per slide (the slide title states the idea),
+%   * closes with a quick check (answers appear on the second click).
+% Every number on the slides is reproduced by Revision_Key_Concepts.py; the
+% figures are drawn by make_figures.py (images/) or re-used from the image
+% folders of Parts 3, 4 and 5.
 % ============================================================================
 
 \newcommand{\currentpart}{0}   % no part is highlighted
 \input{../common/preamble.tex}
 
 \subtitle{Revision: Key Concepts of Parts 1--5}
-\newcommand{\overviewleft}{1-3}
-\newcommand{\overviewright}{4-6}
 
 % Footline: "Revision | section" instead of "Part k | section"
 \setbeamertemplate{footline}{%
@@ -25,6 +27,9 @@
   }%
 }
 
+% No automatic overview slides: every section starts with its own opener
+\AtBeginSection[]{}
+
 % ============================================================================
 % LOCAL DEFINITIONS
 % ============================================================================
@@ -33,44 +38,86 @@
   \setlength{\lineskiplimit}{2pt}\setlength{\lineskip}{2pt}%
   \setlength{\normallineskiplimit}{2pt}\setlength{\normallineskip}{2pt}}
 \newcommand{\tsum}{\textstyle\sum}
+\newcommand{\yesmark}{\textcolor{hsbigruen}{\checkmark}}
+\newcommand{\nomark}{\textcolor{hsbigrau}{--}}
 
-% Plot styles for the inline regression figures (as in Part 4)
+% ---- Course roadmap ----------------------------------------------------------
+% \roadmap{k}: the five stages of the course, stage k (1--5) highlighted;
+% k = 0 draws all stages alike.
+\tikzset{
+  stage/.style={rounded corners=3pt, draw=hsbiblaudunkel, very thick,
+                fill=hsbiblau!10, text=black, align=center, text width=2.1cm,
+                minimum height=1.0cm, inner sep=3pt, font=\small},
+  stageon/.style={stage, fill=hsbiblau, text=white},
+  stageoff/.style={stage, draw=hsbigrau!60, fill=hsbigrau!8, text=hsbigrau!95!black},
+}
+\newcommand{\roadmap}[1]{%
+  \begin{tikzpicture}[x=2.75cm]
+    \foreach \i/\name/\sub in {1/Python/the tool, 2/Describe/Parts 1--2,
+                               3/Infer/Part 3, 4/Relate/Part 4, 5/Classify/Part 5}{%
+      \ifnum#1=0 \def\st{stage}\else
+        \ifnum\i=#1 \def\st{stageon}\else\def\st{stageoff}\fi\fi
+      \node[\st] (s\i) at (\i,0) {\textbf{\name}\\[-1pt]{\scriptsize\sub}};
+    }
+    \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,4}
+      \draw[flowarr, draw=hsbigrau!90!black] (s\i) -- (s\j);
+  \end{tikzpicture}}
+
+% ---- Section opener ----------------------------------------------------------
+% \sectionopener{stage}{guiding question}{\item ... \item ...}
+\newcommand{\sectionopener}[3]{%
+  \begin{frame}{\insertsection}
+    \vfill
+    \centering
+    \roadmap{#1}\par
+    \vfill
+    {\large\textcolor{hsbiblau}{\textbf{#2}}\par}
+    \vfill
+    \raggedright
+    \begin{block}{Key ideas to remember}
+      \begin{enumerate}\setlength{\itemsep}{3pt}
+        #3
+      \end{enumerate}
+    \end{block}
+    \vfill
+  \end{frame}}
+
+% ---- Quick check -------------------------------------------------------------
+% \begin{quickcheck} \qa{question}{answer} ... \end{quickcheck}
+% The answers appear on the second click (second page of the frame).
+\newcounter{qcrow}
+\newcommand{\qa}[2]{%
+  \stepcounter{qcrow}\textcolor{hsbiblau}{\textbf{\theqcrow}} & #1 &
+  \leavevmode\uncover<2->{\textcolor{hsbigruen!75!black}{#2}}\\}
+\newenvironment{quickcheck}{%
+  \setcounter{qcrow}{0}%
+  \begin{center}\small\frenchspacing\renewcommand{\arraystretch}{1.45}%
+  \begin{tabular}{@{}r@{\hspace{8pt}}>{\raggedright\arraybackslash}p{0.52\textwidth}%
+                  @{\hspace{14pt}}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
+    \toprule
+    & \textbf{Question} & \textbf{Answer}\\
+    \midrule}
+  {\bottomrule\end{tabular}\end{center}}
+
+% ---- Online shop (Part 4 running exercise), n = 5: OLS line yhat = 20 + 2x --
 \pgfplotsset{
-  regbasis/.style={
-    width=8.2cm, height=6.2cm,
+  shopplot/.style={
+    width=6.9cm, height=5.5cm,
     grid=major, grid style={hsbigrau!40},
     axis line style={hsbigrau!90!black},
     tick label style={font=\footnotesize},
     label style={font=\footnotesize},
     xlabel near ticks, ylabel near ticks,
     every axis plot/.append style={line width=1pt},
-    /pgf/number format/1000 sep={},
-  },
-  % online shop, five months (Part 4 running exercise)
-  shopplot/.style={
-    regbasis,
     xlabel={Advertising $x$ (1000 EUR)},
     ylabel={Revenue $y$ (1000 EUR)},
     xmin=0, xmax=6, ymin=16, ymax=34,
     xtick={0,1,...,6}, ytick={16,20,...,32},
   },
-  % bike rental, five days (exercise)
-  bikeplot/.style={
-    regbasis,
-    xlabel={Sunshine $x$ (hours)},
-    ylabel={Bikes rented $y$},
-    xmin=0, xmax=11, ymin=8, ymax=30,
-    xtick={0,2,...,10}, ytick={10,15,...,30},
-  },
 }
-% online shop (n = 5): OLS line exactly yhat = 20 + 2 x
 \def\shoplist{1/21,2/26,3/24,4/30,5/29}
 \newcommand{\shoppoints}{\addplot[only marks, mark=*, mark size=2.6pt, color=hsbiblau]
   coordinates {(1,21) (2,26) (3,24) (4,30) (5,29)};}
-% bike rental (n = 5): OLS line exactly yhat = 11 + 1.5 x
-\def\bikelist{2/16,4/15,6/19,8/23,10/27}
-\newcommand{\bikepoints}{\addplot[only marks, mark=*, mark size=2.6pt, color=hsbiblau]
-  coordinates {(2,16) (4,15) (6,19) (8,23) (10,27)};}
 % residuals (vertical segments) of the line b0 + b1 x:
 %   \residualsof{\list}{b0}{b1}{style}
 \newcommand{\residualsof}[4]{%
@@ -83,7 +130,7 @@
 \begin{document}
 
 % ============================================================================
-% TITLE PAGE, LECTURER, ROADMAP, CONTENTS
+% TITLE PAGE, LECTURER, THE COURSE IN ONE PICTURE
 % ============================================================================
 \begin{frame}
   \titlepage
@@ -92,161 +139,96 @@
 % About the lecturer (identical in all decks)
 \aboutlecturer
 
-\begin{frame}{The revision at a glance}
-  \textbf{One question per part} -- from raw data to decisions; each part
-  builds on the one before it.
+\begin{frame}{The whole course in one picture}
+  \vfill
   \begin{center}
-  \resizebox{\textwidth}{!}{%
-  \begin{tikzpicture}[node distance=7mm, every node/.style={font=\small}]
-    \node[flowboxg, text width=2.5cm, minimum height=2.3cm] (py)
-      {\textbf{Python}\\[2pt] \footnotesize the tool:\\ read code,\\ predict the output};
-    \node[flowbox, text width=2.7cm, minimum height=2.3cm, right=of py] (d)
-      {\textbf{Describe}\\ \footnotesize Parts 1--2\\[2pt] What do the data look like?\\[2pt] $\bar x$, $\tilde x$, $s$, boxplot};
-    \node[flowbox, text width=2.7cm, minimum height=2.3cm, right=of d] (i)
-      {\textbf{Infer}\\ \footnotesize Part 3\\[2pt] What holds in the population?\\[2pt] $\bar x\pm t\cdot\frac{s}{\sqrt n}$, test};
-    \node[flowbox, text width=2.7cm, minimum height=2.3cm, right=of i] (r)
-      {\textbf{Relate}\\ \footnotesize Part 4\\[2pt] How does $Y$ depend on $X$?\\[2pt] $\hat y=\hat\beta_0+\hat\beta_1x$};
-    \node[flowbox, text width=2.7cm, minimum height=2.3cm, right=of r] (c)
-      {\textbf{Classify}\\ \footnotesize Part 5\\[2pt] Yes or no?\\[2pt] $\hat p(x)$, threshold};
-    \draw[flowarr] (py) -- (d); \draw[flowarr] (d) -- (i);
-    \draw[flowarr] (i) -- (r); \draw[flowarr] (r) -- (c);
-  \end{tikzpicture}}
+  \begin{tikzpicture}[x=2.85cm]
+    \foreach \i/\name/\sub/\q/\tool in {
+        1/Python/the tool/{Read code,\\ predict output}/{pandas, \texttt{print}},
+        2/Describe/Parts 1--2/{What do the\\ data look like?}/{$\bar x$, $\tilde x$, $s$, boxplot},
+        3/Infer/Part 3/{What holds in\\ the population?}/{$\bar x\pm t\cdot\mathrm{SE}$, test},
+        4/Relate/Part 4/{How does $Y$\\ depend on $X$?}/{$\hat y=\hat\beta_0+\hat\beta_1x$},
+        5/Classify/Part 5/{Yes or no?\\ \strut}/{$\hat p(x)$, threshold}}{%
+      \node[stage, text width=2.3cm, minimum height=1.3cm, font=\normalsize]
+            (s\i) at (\i,0) {\textbf{\name}\\[-1pt]{\footnotesize\sub}};
+      \node[anchor=north, align=center, text width=2.6cm, font=\small,
+            text=hsbiblaudunkel] at (\i,-0.95) {\q};
+      \node[anchor=north, align=center, text width=2.6cm, font=\small]
+            at (\i,-2.0) {\tool};
+    }
+    \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,4}
+      \draw[flowarr] (s\i) -- (s\j);
+  \end{tikzpicture}
   \end{center}
-  \begin{itemize}\setlength{\itemsep}{1pt}
-    \item $\bar x$ and $s$ from Part~1 are the building blocks of every
-          confidence interval and test in Part~3.
-    \item Part~4 reuses the test recipe of Part~3 for the slope; Part~5 puts
-          the regression model of Part~4 on the log-odds scale.
-  \end{itemize}
+  \vfill
+  {\small Each part reuses the one before: $\bar x$ and $s$ feed every
+  interval and test, the slope test repeats the recipe of Part~3, and
+  logistic regression puts the regression line on the log-odds scale.\par}
+  \vfill
   \kernaussage{Every number computed from data is an \textbf{estimate} --
   describe it, picture it, and report its uncertainty.}
 \end{frame}
-\note{Talk track (2 min): the whole course on one slide. Every block of
-the revision follows this chain from left to right; point back to it at
-the start of each section.}
-
-\begin{frame}{Contents}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \tableofcontents[hideallsubsections,sections={1-3}]
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \tableofcontents[hideallsubsections,sections={4-6}]
-    \end{column}
-  \end{columns}
-  \vfill
-  \begin{block}{How to use this revision}
-    \begin{itemize}\setlength{\itemsep}{1pt}
-      \item Each block: \textbf{key concepts} $\to$ one worked example $\to$
-            a short \textbf{exercise} with a detailed solution.
-      \item Try every exercise yourself before you look at the solution.
-      \item More detail and more practice: the slides and notebooks of
-            Parts~1--5 and the separate Python course.
-    \end{itemize}
-  \end{block}
-\end{frame}
-\note{Timing plan (90 min): Python about 12 min, describing data about 15 min,
-inference about 25 min, regression about 23 min, classification about 10 min,
-wrap-up about 5 min. Give the students 3--5 minutes per exercise, then go
-through the solution frames; the formula overview and the self-check at the
-end are for self-study.}
+\note{Talk track (2 min): the whole course on one slide. Each section opens
+with this roadmap, a guiding question and its key ideas; each slide shows one
+idea (its title states it); each section closes with a quick check. Timing
+plan (90 min): Python 10, describing data 15, inference 25, regression 20,
+classification 15, wrap-up 5 minutes.}
 
 % ============================================================================
 % SECTION 1: PYTHON ESSENTIALS
 % ============================================================================
 \section[Python]{Python Essentials}
 
-\subsection{Values, containers and control flow}
+\sectionopener{1}{What does this code print?}{%
+  \item Every value has a type -- \texttt{int}, \texttt{float}, \texttt{str},
+        \texttt{bool} -- and \texttt{/} always returns a \texttt{float}.
+  \item Lists count from $0$, tuples cannot be changed, dictionaries look
+        values up by key.
+  \item A colon and the indentation show what belongs to a loop, a branch or
+        a function.
+  \item pandas: select a column, filter the rows, then summarise.}
+\note{Talk track (about 10 min): students only need to read code and predict
+the output, never write it. Ask the class for each output before showing it.}
 
-\begin{frame}[fragile]{Values and types: what does Python print?}
+\begin{frame}[fragile]{Values and containers: positions count from $0$}
   \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.57\textwidth}
       \begin{block}{Code}
 \begin{lstlisting}[aboveskip=0pt,belowskip=0pt]
-price = 2.5          # float
-units = 4            # int
-shop = "Centre"      # str
-print(type(units))
-print(units / 2)     # / always gives a float
-print(units ** 2)    # ** means "to the power of"
-print(price > 3)     # a comparison gives a bool
-print(f"{shop}: {units * price} EUR")
+units = 4                  # int
+price = 2.5                # float
+print(units / 2)           # / gives a float
+print(price > 3)           # comparison: bool
+sales = [64, 81, 57]       # list
+sales.append(70)           # lists can change
+print(sales[0], sales[-1]) # first, last
+prices = {"cone": 2.5, "cup": 3.5}  # dict
+print(prices["cup"])       # look up by key
 \end{lstlisting}
       \end{block}
     \end{column}
-    \begin{column}{0.40\textwidth}
+    \begin{column}{0.39\textwidth}
       \begin{block}{Output}
 \begin{lstlisting}[style=Pyout,aboveskip=0pt,belowskip=0pt]
-<class 'int'>
 2.0
-16
 False
-Centre: 10.0 EUR
+64 70
+3.5
 \end{lstlisting}
       \end{block}
-      \begin{alertblock}{Three classic traps}
+      \begin{alertblock}{Classic traps}
         \small
-        \begin{itemize}\setlength{\itemsep}{0pt}
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \texttt{sales[1]} is the \emph{second} element
+          \item a tuple such as \texttt{(8, 18)} cannot be changed
           \item \texttt{=} assigns, \texttt{==} compares
-          \item \texttt{"42"} (text) is not \texttt{42} (number)
-          \item \texttt{4 / 2} gives \texttt{2.0}, a \texttt{float}
         \end{itemize}
       \end{alertblock}
     \end{column}
   \end{columns}
-  \medskip
-  {\small\textbf{Four basic types:} \texttt{int} (whole number),
-  \texttt{float} (decimal number), \texttt{str} (text in quotes),
-  \texttt{bool} (\texttt{True}/\texttt{False}).\par}
-\end{frame}
-\note{Talk track (about 12 min for the Python block): students only need
-to read code and predict the output, never write it. Ask the class for
-each output before showing it.}
-
-\begin{frame}[fragile]{Containers: list, tuple and dictionary}
-  \begin{center}
-    \footnotesize\frenchspacing\renewcommand{\arraystretch}{1.15}
-    \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
-      \toprule
-      & \textbf{List} & \textbf{Tuple} & \textbf{Dictionary}\\
-      \midrule
-      Example & \texttt{[64, 81, 57]} & \texttt{(7, 18)} & \texttt{\{"cup": 3.5\}}\\
-      Access & by position from $0$: \texttt{x[0]}; last: \texttt{x[-1]} & by position: \texttt{t[0]} & by key: \texttt{d["cup"]}\\
-      Change? & \textcolor{hsbigruen}{yes}: \texttt{x[1] = 90}, \texttt{x.append(70)} & \textcolor{hsbirot}{no}: immutable (\texttt{TypeError}) & \textcolor{hsbigruen}{yes}: \texttt{d["tub"] = 6.5} adds a key\\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \begin{block}{Code}
-\begin{lstlisting}[aboveskip=0pt,belowskip=0pt]
-sales = [64, 81, 57]
-sales.append(70)
-print(sales[1], sales[-1], len(sales))
-prices = {"cone": 2.5, "cup": 3.5}
-prices["tub"] = 6.5
-print(prices["cup"], len(prices))
-\end{lstlisting}
-      \end{block}
-    \end{column}
-    \begin{column}{0.40\textwidth}
-      \begin{block}{Output}
-\begin{lstlisting}[style=Pyout,aboveskip=0pt,belowskip=0pt]
-81 70 4
-3.5 3
-\end{lstlisting}
-      \end{block}
-      {\footnotesize Counting starts at $0$: \texttt{sales[1]} is the
-      \emph{second} element.\par}
-    \end{column}
-  \end{columns}
-  \medskip
-  \inworten{lists number their items, dictionaries name them, tuples
-  cannot be changed.}
 \end{frame}
 
-\begin{frame}[fragile]{Loops, decisions and functions}
-  \lstset{basicstyle=\ttfamily\footnotesize}
+\begin{frame}[fragile]{Loops, decisions, functions: the indentation defines the block}
   \begin{columns}[T]
     \begin{column}{0.31\textwidth}
       \begin{block}{\texttt{for}: repeat for every item}
@@ -258,8 +240,7 @@ print(total)
 \end{lstlisting}
         \textbf{Output:} \texttt{10}
       \end{block}
-      \footnotesize Accumulator pattern: start at $0$, add one item per
-      round.
+      \small Start at $0$, add one item per round.
     \end{column}
     \begin{column}{0.31\textwidth}
       \begin{block}{\texttt{if/elif/else}: decide}
@@ -274,7 +255,7 @@ else:
 \end{lstlisting}
         \textbf{Output:} \texttt{mild}
       \end{block}
-      \footnotesize Only the \emph{first} true branch runs.
+      \small Only the \emph{first} true branch runs.
     \end{column}
     \begin{column}{0.33\textwidth}
       \begin{block}{\texttt{def}: a reusable recipe}
@@ -286,18 +267,18 @@ print(tip(50), tip(50, 0.2))
 \end{lstlisting}
         \textbf{Output:} \texttt{5.0 10.0}
       \end{block}
-      \footnotesize \texttt{rate=0.1} is a default value; \texttt{return}
-      hands the result back, \texttt{print} only shows it.
+      \small \texttt{rate=0.1} is a default value; \texttt{return} hands the
+      result back.
     \end{column}
   \end{columns}
-  \medskip
-  \kernaussage{A colon \texttt{:} opens a block, and the indentation (4
-  spaces) shows what belongs to the loop, the branch or the function.}
+  \vfill
+  \begin{center}
+    A colon \texttt{:} opens a block; everything indented by four spaces
+    belongs to it.
+  \end{center}
 \end{frame}
 
-\subsection{pandas and the course commands}
-
-\begin{frame}[fragile]{pandas: a whole table as one object}
+\begin{frame}[fragile]{pandas: select a column, filter the rows, summarise}
   \begin{columns}[T]
     \begin{column}{0.58\textwidth}
       \begin{block}{Code}
@@ -306,10 +287,8 @@ import pandas as pd
 df = pd.DataFrame({
     "shop": ["North", "South", "West", "East"],
     "sales": [120, 90, 150, 100]})
-print(df.shape)              # (rows, columns)
 print(df["sales"].mean())    # select a column
-print(df["sales"].max())
-big = df[df["sales"] > 100]  # filter rows
+big = df[df["sales"] > 100]  # filter the rows
 print(len(big), big["sales"].mean())
 \end{lstlisting}
       \end{block}
@@ -326,388 +305,200 @@ print(len(big), big["sales"].mean())
       \end{block}
       \begin{block}{Output of the code}
 \begin{lstlisting}[style=Pyout,aboveskip=0pt,belowskip=0pt]
-(4, 2)
 115.0
-150
 2 135.0
 \end{lstlisting}
       \end{block}
     \end{column}
   \end{columns}
-  \medskip
-  {\footnotesize\textbf{Also from the course:} \texttt{pd.read\_csv("file.csv")}
-  loads a table; \texttt{df.head()}, \texttt{df.describe()} give a first
-  look; \texttt{df["col"].value\_counts()} counts categories;
-  \texttt{df.groupby("col")["x"].mean()} gives one mean per group.\par}
+  \begin{alertblock}{Course conventions}
+    \small
+    \texttt{np.std(x, ddof=1)} divides by $n-1$ (without \texttt{ddof=1}: by
+    $n$). \ \texttt{np.quantile(x, p, method="inverted\_cdf")} gives the
+    course quantiles.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Quick check: Python}
+  \begin{quickcheck}
+    \qa{What does \texttt{print(7 / 2)} show?}
+       {\texttt{3.5} -- \texttt{/} always returns a \texttt{float}}
+    \qa{\texttt{x = [120, 95, 140]}: what is \texttt{x[1] + x[-1]}?}
+       {$95+140=235$ -- positions count from $0$}
+    \qa{\texttt{t = (8, 18)}, then \texttt{t[1] = 20}: what happens?}
+       {\texttt{TypeError} -- a tuple cannot be changed}
+    \qa{\texttt{d = \{"cup": 3.5\}}, then \texttt{d["tub"] = 6.5}: what is
+        \texttt{len(d)}?}
+       {\texttt{2} -- assigning to a new key adds it}
+    \qa{Does \texttt{df[df["staff"] >= 5]} keep the rows with
+        \texttt{staff} equal to $5$?}
+       {Yes -- \texttt{>=} includes the $5$}
+  \end{quickcheck}
   \trypythoncourse{introduction track, notebooks 1--5}
 \end{frame}
-
-\begin{frame}{From Python to statistics: one command per idea}
-  \begin{center}
-    \footnotesize\renewcommand{\arraystretch}{0.95}
-    \begin{tabular}{@{}cl>{\ttfamily}l@{}}
-      \toprule
-      \textbf{Part} & \textbf{Task} & \normalfont\textbf{Command}\\
-      \midrule
-      1 & Relative frequencies & data.value\_counts(normalize=True)\\
-      1 & Mean, median & np.mean(x), np.median(x)\\
-      1 & Quantile (course rule) & np.quantile(x, 0.25, method="inverted\_cdf")\\
-      1 & Variance, standard deviation & np.var(x, ddof=1), np.std(x, ddof=1)\\
-      2 & Histogram, boxplot & plt.hist(x, bins=edges), plt.boxplot(x)\\
-      3 & Critical values $z_p$, $t_{p;\,\text{df}}$ & stats.norm.ppf(0.975), stats.t.ppf(0.975, df=15)\\
-      3 & $t$-test and confidence interval & stats.ttest\_1samp(x, popmean=5)\\
-      4 & Linear regression & smf.ols("y $\sim$ x", data=df).fit()\\
-      5 & Two-way table & pd.crosstab(df.a, df.b)\\
-      5 & Logistic regression & smf.logit("y $\sim$ x", data=df).fit()\\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{alertblock}{Three traps in the course conventions}
-    \footnotesize
-    \begin{itemize}\setlength{\itemsep}{0pt}
-      \item \texttt{ddof=1} divides by $n-1$ -- without it, \texttt{np.var}
-            and \texttt{np.std} divide by $n$.
-      \item \texttt{method="inverted\_cdf"} gives the course quantiles
-            $x_{(\lceil n\cdot p\rceil)}$.
-      \item \texttt{np.median} averages the two middle values for even $n$;
-            the course rule does not.
-    \end{itemize}
-  \end{alertblock}
-\end{frame}
-
-\subsection{Exercise}
-
-\begin{frame}[fragile]{Exercise -- Python: what does the code print?}
-  \lstset{basicstyle=\ttfamily\scriptsize,aboveskip=1pt,belowskip=1pt}
-  \begin{block}{Problem statement}
-    Give the output of each piece of code by hand. In c), say which line
-    fails and why.
-  \end{block}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \textbf{a)}
-\begin{lstlisting}
-x = 7 / 2
-print(x, type(x))
-\end{lstlisting}
-      \textbf{b)}
-\begin{lstlisting}
-visitors = [120, 95, 140, 110]
-visitors.append(130)
-print(visitors[1] + visitors[-1])
-\end{lstlisting}
-      \textbf{c)}
-\begin{lstlisting}
-hours_list = [8, 18]
-hours_tuple = (8, 18)
-hours_list[1] = 20      # line A
-hours_tuple[1] = 20     # line B
-\end{lstlisting}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \textbf{d)}
-\begin{lstlisting}
-stock = {"apple": 30, "pear": 12}
-stock["plum"] = 8
-stock["apple"] = stock["apple"] - 10
-print(stock["apple"], len(stock))
-\end{lstlisting}
-      \textbf{e)} \small Output of \texttt{print(branches)}:
-\begin{lstlisting}[style=Pyout]
-  branch  visitors  staff
-0  North       120      4
-1  South        95      3
-2   West       140      6
-3   East       110      5
-\end{lstlisting}
-\begin{lstlisting}
-busy = branches[branches["staff"] >= 5]
-print(busy["visitors"].mean())
-\end{lstlisting}
-    \end{column}
-  \end{columns}
-\end{frame}
-\note{Exercise (4 min): let students work in pairs. Typical errors are in
-b) (counting from 1) and e) (forgetting that ``>='' includes 5).}
-
-\begin{frame}[fragile]{Solution (1/2) -- Python: a) to c)}
-  \lstset{basicstyle=\ttfamily\footnotesize}
-  \begin{exampleblock}{a) Output: \texttt{3.5 <class \textquotesingle float\textquotesingle>}}
-    The division \texttt{/} always returns a \texttt{float}: $7/2=3.5$.
-    \texttt{type(x)} shows the data type of \texttt{x}.
-  \end{exampleblock}
-  \begin{exampleblock}{b) Output: \texttt{225}}
-    After \texttt{append} the list is \texttt{[120, 95, 140, 110, 130]}.
-    Position \texttt{[1]} is the \emph{second} element ($95$), position
-    \texttt{[-1]} the \emph{last} one ($130$): $95+130=225$.
-  \end{exampleblock}
-  \begin{exampleblock}{c) Line B fails with a \texttt{TypeError}}
-    Lists are \textbf{mutable}: line A sets the closing time to $20$.
-    Tuples are \textbf{immutable}: an assignment like line B is not allowed
-    (\texttt{\textquotesingle tuple\textquotesingle\ object does not support item assignment}).
-  \end{exampleblock}
-  \begin{alertblock}{Typical mistake}
-    Counting from $1$: \texttt{visitors[1]} is \emph{not} the first element
-    ($120$) -- Python counts positions from $0$.
-  \end{alertblock}
-\end{frame}
-
-\begin{frame}[fragile]{Solution (2/2) -- Python: d) and e)}
-  \begin{exampleblock}{d) Output: \texttt{20 3}}
-    \texttt{stock["plum"] = 8} \textbf{adds} a new key (now $3$ keys);
-    \texttt{stock["apple"] = 30 - 10} \textbf{updates} an existing one to
-    $20$. \texttt{len} counts the keys: $3$.
-  \end{exampleblock}
-  \begin{exampleblock}{e) Output: \texttt{125.0}}
-    \begin{enumerate}\setlength{\itemsep}{1pt}
-      \item The condition is \texttt{True} for West ($6$) and East ($5$):
-            \texttt{>=} includes the $5$.
-      \item The filter keeps exactly these two rows: \texttt{busy} has the
-            visitors $140$ and $110$.
-      \item Mean: $(140+110)/2=125.0$ -- a \texttt{float}, as every mean in
-            pandas.
-    \end{enumerate}
-  \end{exampleblock}
-  \kernaussage{Read code line by line and write down what each variable
-  holds after every line -- then the output follows almost automatically.}
-\end{frame}
+\note{Quick check (3 min): let students answer in pairs, then click for the
+answers. Typical errors: counting positions from 1, forgetting that ``>=''
+includes the boundary.}
 
 % ============================================================================
 % SECTION 2: DESCRIBING DATA
 % ============================================================================
 \section[Describing data]{Describing Data (Parts 1 and 2)}
 
-\subsection{Location and dispersion}
+\sectionopener{2}{What do the data look like?}{%
+  \item The level of measurement decides which measures are allowed.
+  \item Mean and standard deviation react to outliers; median and IQR are
+        robust.
+  \item Course quantile rule $x_p=x_{(\lceil n\cdot p\rceil)}$: round up,
+        never average.
+  \item ECDF, histogram and boxplot show the whole distribution at a glance.}
+\note{Talk track (about 15 min): the level of measurement decides what may be
+computed; then robust versus sensitive measures and the three pictures.
+Stress the course quantile rule -- it never averages.}
 
-\begin{frame}{Fundamentals: which level of measurement?}
-  \begin{block}{Basic concepts}
-    \small
-    \textbf{Unit} $\omega$ (a player) \ $\cdot$ \
-    \textbf{variable} $X$ (shoe size) \ $\cdot$ \
-    \textbf{observation} $x_i$ (player 1: $x_1=40$) \ $\cdot$ \
-    \mbox{\textbf{sample size} $n$}
-  \end{block}
+\begin{frame}{The level of measurement decides what you may compute}
   \begin{center}
-    \small\renewcommand{\arraystretch}{1.2}
+    \renewcommand{\arraystretch}{1.5}
     \begin{tabular}{@{}lllccc@{}}
       \toprule
       \textbf{Level} & \textbf{Meaningful} & \textbf{Example} & \textbf{Mode} & \textbf{Median} & \textbf{Mean}\\
       \midrule
-      Nominal & $=$, $\neq$ & payment method, colour & \checkmark & -- & --\\
-      Ordinal & additionally $<$, $>$ & customer rating, grades & \checkmark & \checkmark & --\\
-      Metric & additionally $+$, $-$ & revenue, waiting time & \checkmark & \checkmark & \checkmark\\
+      Nominal & $=$, $\neq$ & payment method, colour & \yesmark & \nomark & \nomark\\
+      Ordinal & in addition $<$, $>$ & customer rating, grade & \yesmark & \yesmark & \nomark\\
+      Metric & in addition $+$, $-$ & revenue, waiting time & \yesmark & \yesmark & \yesmark\\
       \bottomrule
     \end{tabular}
   \end{center}
-  {\small Metric = \textbf{interval scale} (no natural zero: \textdegree C)
-  or \textbf{ratio scale} (natural zero: euros, kg).\par}
-  \kernaussage{The level of measurement decides which measures you may
-  compute: the median needs a ranking, the mean meaningful differences.}
-\end{frame}
-\note{Talk track (about 15 min for Parts 1--2): the level of measurement
-decides what may be computed; then location, dispersion and the two
-pictures. Stress the course quantile rule -- it never averages.}
-
-\begin{frame}{Measures of location and the course quantile rule}
-  \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Measures of location}
-        \textbf{Mean} $\bar x=\frac1n\sum_{i=1}^n x_i$ -- sensitive to outliers\\[3pt]
-        \textbf{Median} $\tilde x=x_{(\lceil 0.5\cdot n\rceil)}$ -- robust\\[3pt]
-        \textbf{Mode}: the most frequent value
-      \end{block}
-      \begin{block}{Quantile rule (course definition)}
-        \[
-          x_p = x_{(\lceil n\cdot p\rceil)}
-        \]
-        Sort the data, compute $n\cdot p$ and round \textbf{up} (an
-        integer stays). At least $p\cdot100\,\%$ of the values lie at or
-        below $x_p$.
-      \end{block}
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \begin{exampleblock}{Shoe sizes of a soccer team ($n=11$)}
-        Sorted: 37, 38, 38, 39, 39, 39, 39, 40, 40, 41, 46\\[3pt]
-        $\bar x=\frac{436}{11}=39.64$, \quad mode $=39$
-        \begin{center}
-          \footnotesize\renewcommand{\arraystretch}{1.15}
-          \begin{tabular}{@{}lcccc@{}}
-            \toprule
-            & $p$ & $n\cdot p$ & position & value\\
-            \midrule
-            $Q_1$ & $0.25$ & $2.75$ & 3 & 38\\
-            $\tilde x$ & $0.50$ & $5.50$ & 6 & 39\\
-            $Q_3$ & $0.75$ & $8.25$ & 9 & 40\\
-            \bottomrule
-          \end{tabular}
-        \end{center}
-      \end{exampleblock}
-      \inworten{the outlier 46 pulls the mean up to $39.64$; the median
-      stays at $39$.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Measures of dispersion}
   \begin{center}
-    \small\renewcommand{\arraystretch}{1.15}
-    \begin{tabular}{@{}lll@{}}
-      \toprule
-      \textbf{Measure} & \textbf{Formula} & \textbf{Key property}\\
-      \midrule
-      Range & $R=x_{(n)}-x_{(1)}$ & determined by the two extremes only\\
-      Interquartile range & $\text{IQR}=Q_3-Q_1$ & width of the middle $50\,\%$; robust\\
-      Variance & $s^2=\frac{1}{n-1}\sum_{i=1}^n(x_i-\bar x)^2$ & squared unit (e.g.\ cm$^2$)\\
-      Standard deviation & $s=\sqrt{s^2}$ & same unit as the data\\
-      Coefficient of variation & $v=s/\bar x$ & relative: compares different scales (positive data)\\
-      \bottomrule
-    \end{tabular}
+    Metric = \textbf{interval scale} (no natural zero: \textdegree C) or
+    \textbf{ratio scale} (natural zero: euros, kg).
   \end{center}
-  \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \begin{exampleblock}{Rowing four A: shoe sizes 34, 37, 40, 41}
-        $\bar x=38$; deviations $-4,\,-1,\,2,\,3$ (sum $0$)\\[2pt]
-        $s^2=\frac{16+1+4+9}{4-1}=\frac{30}{3}=\mathbf{10}$, \
-        $s=\sqrt{10}=\mathbf{3.1623}$\\[2pt]
-        $v=\frac{3.1623}{38}=\mathbf{0.0832}$
-      \end{exampleblock}
-    \end{column}
-    \begin{column}{0.40\textwidth}
-      \begin{exampleblock}{Soccer team (previous slide)}
-        $R=46-37=\mathbf{9}$\\[2pt]
-        $\text{IQR}=40-38=\mathbf{2}$\\[2pt]
-        {\footnotesize the outlier 46 inflates $R$, not the IQR}
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
-  \medskip
-  \inworten{why $n-1$? Once $\bar x$ is known, only $n-1$ deviations are
-  free -- they always add up to $0$.}
-\end{frame}
-
-\subsection{Pictures of a distribution}
-
-\begin{frame}{Empirical CDF and histogram}
-  \begin{center}
-    \footnotesize Body heights of $n=15$ persons in cm (Part~2): 151, 160, 160,
-    162, 164, 166, 166, 168, 168, 168, 175, 175, 180, 192, 198
-  \end{center}
-  \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
-      \centering
-      \includegraphics[width=\textwidth,height=0.46\textheight,keepaspectratio]{images/rev_ecdf_heights.png}
-      \begin{block}{Empirical CDF: $F(x)$ = share of values $\le x$}
-        \small
-        Median: $F$ first reaches $0.5$ at $\tilde x=168$\\
-        Share in $(160,175]$: \ $0.8-0.2=0.6$
-      \end{block}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \centering
-      \includegraphics[width=\textwidth,height=0.46\textheight,keepaspectratio]{images/rev_hist_heights.png}
-      \begin{block}{Histogram: the \textbf{area} is the share}
-        \small
-        Height $=$ density $f_j/\Delta x_j$ (class width $\Delta x_j=10$)\\
-        $(160,170]$: \ $0.0467\cdot10=7/15$
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{The boxplot in five steps}
-  \begin{center}
-    \includegraphics[width=\textwidth,height=0.40\textheight,keepaspectratio]{images/rev_boxplot_heights.png}\\[2pt]
-    \footnotesize\renewcommand{\arraystretch}{1.1}
-    \begin{tabular}{@{}lll@{}}
-      \toprule
-      \textbf{Step} & \textbf{Rule} & \textbf{Body heights ($n=15$)}\\
-      \midrule
-      1 \ Quartiles & $x_{(\lceil n\cdot p\rceil)}$ & $Q_1=x_{(4)}=162$, \ $\tilde x=x_{(8)}=168$, \ $Q_3=x_{(12)}=175$\\
-      2 \ IQR & $Q_3-Q_1$ & $175-162=13$\\
-      3 \ Fences & $Q_1-1.5\cdot\text{IQR}$, \ $Q_3+1.5\cdot\text{IQR}$ & $142.5$ and $194.5$\\
-      4 \ Whiskers & extremes \emph{inside} the fences & $151$ and $192$\\
-      5 \ Outliers & outside the fences (points) & $198$\\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \inworten{box = middle $50\,\%$; the long right whisker and the outlier
-  show a right-skewed distribution.}
-\end{frame}
-
-\subsection{Exercise}
-
-\begin{frame}{Exercise -- processing times}
-  \begin{block}{Problem statement}
-    A service team records the processing times (in hours) of $n=10$
-    customer requests:
-    \[
-      6,\ 3,\ 22,\ 4,\ 8,\ 2,\ 9,\ 5,\ 4,\ 7
-    \]
-  \end{block}
-  \begin{enumerate}\setlength{\itemsep}{3pt}
-    \item[a)] Sort the data. Compute the mean, the median (course rule) and
-              the mode.
-    \item[b)] Compute $Q_1$ and $Q_3$ with the course rule, and the IQR.
-    \item[c)] Compute the fences, determine the whiskers and any outliers,
-              and sketch the boxplot.
-    \item[d)] It is $\sum_{i=1}^{10}(x_i-\bar x)^2=294$. Compute $s^2$, $s$
-              and the coefficient of variation $v$.
-    \item[e)] Which measure describes a \emph{typical} request better,
-              $\bar x$ or $\tilde x$? Give a reason.
-  \end{enumerate}
-\end{frame}
-\note{Exercise (5 min): one data set covers the whole block. Part e)
-links back to the outlier discussion on the boxplot slide.}
-
-\begin{frame}{Solution (1/2) -- processing times: location and quartiles}
-  \begin{center}
-    \small\renewcommand{\arraystretch}{1.05}
-    \begin{tabular}{l*{10}{c}}
-      \toprule
-      Position $i$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10\\
-      Sorted $x_{(i)}$ & 2 & 3 & \textbf{4} & 4 & \textbf{5} & 6 & 7 & \textbf{8} & 9 & 22\\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{exampleblock}{a) Rule: $\bar x=\frac1n\sum x_i$, \ $\tilde x=x_{(\lceil 0.5\cdot n\rceil)}$}
-    $\bar x=\frac{70}{10}=\mathbf{7}$\,h; \quad
-    $n\cdot0.5=5$ is an integer $\Rightarrow$ $\tilde x=x_{(5)}=\mathbf{5}$\,h; \quad
-    mode $=\mathbf{4}$\,h (twice)
-  \end{exampleblock}
-  \begin{exampleblock}{b) Rule: $x_p=x_{(\lceil n\cdot p\rceil)}$}
-    $Q_1$: $10\cdot0.25=2.5\to$ position $3$: $Q_1=\mathbf{4}$; \quad
-    $Q_3$: $10\cdot0.75=7.5\to$ position $8$: $Q_3=\mathbf{8}$; \quad
-    $\text{IQR}=8-4=\mathbf{4}$\,h
-  \end{exampleblock}
-  \begin{alertblock}{Typical mistake}
-    Averaging the two middle values ($5.5$, as \texttt{np.median} does): the
-    course rule takes position $\lceil n\cdot p\rceil$ and never averages.
+  \vfill
+  \begin{alertblock}{Numbers do not make a variable metric}
+    Coding payment methods as 1 = cash, 2 = card, 3 = invoice does not allow
+    a mean: ``average payment method $1.8$'' is meaningless.
   \end{alertblock}
 \end{frame}
 
-\begin{frame}{Solution (2/2) -- processing times: boxplot, dispersion, interpretation}
-  \begin{exampleblock}{c) Fences: $Q_1-1.5\cdot\text{IQR}$ and $Q_3+1.5\cdot\text{IQR}$}
-    $4-1.5\cdot4=-2$ and $8+1.5\cdot4=\mathbf{14}$ $\Rightarrow$ whiskers
-    $2$ and $9$; \ $22>14$ is an \textbf{outlier}.
-  \end{exampleblock}
-  {\centering
-    \includegraphics[width=\textwidth,height=0.34\textheight,keepaspectratio]{images/rev_boxplot_processing.png}\par}
-  \smallskip
+\begin{frame}{One outlier: mean and $s$ move, median and IQR stay}
+  \begin{center}
+    \small Processing times of $n=10$ customer requests (hours): \
+    2, 3, 4, 4, 5, 6, 7, 8, 9, \textbf{22}\\[3pt]
+    \includegraphics[width=\textwidth,height=0.30\textheight,keepaspectratio]{images/rev_boxplot_processing.png}
+  \end{center}
+  \begin{center}
+    \renewcommand{\arraystretch}{1.45}
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      & \textbf{Sensitive to outliers} & \textbf{Robust}\\
+      \midrule
+      \textbf{Location} & mean $\bar x=7$\,h & median $\tilde x=5$\,h\\
+      \textbf{Spread} & standard deviation $s=5.72$\,h, \ range $R=20$\,h & $\text{IQR}=Q_3-Q_1=4$\,h\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \inworten{the single request of $22$\,h pulls the mean up from $5.33$\,h to
+  $7$\,h. With outliers or skew, report the median and the IQR.}
+\end{frame}
+
+\begin{frame}{Two rules to know by heart}
+  \begin{center}
+  \begin{tikzpicture}[cell/.style={draw=hsbigrau!90!black, minimum width=0.95cm,
+                      minimum height=0.68cm, inner sep=0pt}]
+    \foreach \v [count=\i] in {2,3,4,4,5,6,7,8,9,22}{%
+      \ifnum\i=3 \def\f{hsbiorange!35}\else\ifnum\i=5 \def\f{hsbiorange!35}\else
+        \ifnum\i=8 \def\f{hsbiorange!35}\else\def\f{white}\fi\fi\fi
+      \node[cell, fill=\f] (c\i) at (\i*0.95,0) {\v};
+      \node[font=\scriptsize, text=hsbigrau!95!black, above=1pt of c\i] {\i};
+    }
+    \node[font=\scriptsize, text=hsbigrau!95!black, anchor=east] at (0.35,0.52) {position};
+    \node[font=\small, anchor=east] at (0.35,0) {sorted};
+    \foreach \i/\lab in {3/{$Q_1$}, 5/{$\tilde x$}, 8/{$Q_3$}}
+      \node[text=hsbiorange!80!black, below=1pt of c\i] {\lab};
+  \end{tikzpicture}
+  \end{center}
   \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \begin{exampleblock}{d) Dispersion}
-        $s^2=\frac{294}{10-1}=\mathbf{32.6667}$\,h$^2$, \
-        $s=\mathbf{5.7155}$\,h\\
-        $v=\frac{5.7155}{7}=\mathbf{0.8165}$
-      \end{exampleblock}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Quantile: $x_p=x_{(\lceil n\cdot p\rceil)}$}
+        $Q_1$: \ $10\cdot0.25=2.5$ $\to$ 3rd value: $\mathbf{4}$\\
+        $\tilde x$: \ $10\cdot0.50=5$ \ $\to$ 5th value: $\mathbf{5}$\\
+        $Q_3$: \ $10\cdot0.75=7.5$ $\to$ 8th value: $\mathbf{8}$\\[3pt]
+        {\small Round up (an integer stays) -- never average.}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Standard deviation}
+        \minlineskip
+        $s^2=\frac{1}{n-1}\tsum_{i=1}^n(x_i-\bar x)^2=\frac{294}{9}=32.67$\,h$^2$\\[2pt]
+        $s=\sqrt{s^2}=\mathbf{5.72}$\,h -- same unit as the data\\[3pt]
+        {\small Why $n-1$? The deviations add up to $0$: only $n-1$ of them
+        are free.}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{ECDF and histogram: two views of the same data}
+  \begin{center}
+    \small Body heights of $n=15$ persons (cm): 151, 160, 160, 162, 164, 166,
+    166, 168, 168, 168, 175, 175, 180, 192, 198
+  \end{center}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{images/rev_ecdf_heights.png}
+      \begin{block}{ECDF: $F(x)$ = share of values $\le x$}
+        Median: $F$ first reaches $0.5$ at $\tilde x=168$
+      \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{exampleblock}{e) The median}
-        The single outlier $22$ pulls $\bar x$ up to $7$\,h (without it:
-        $5.33$\,h). The robust $\tilde x=5$\,h describes a typical request.
+      \centering
+      \includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{images/rev_hist_heights.png}
+      \begin{block}{Histogram: the \textbf{area} is the share}
+        $(160,170]$: \ height $0.0467$ $\times$ width $10$ $=7/15$
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The boxplot: box = middle 50\,\%, points = outliers}
+  \begin{center}
+    \includegraphics[width=\textwidth,height=0.38\textheight,keepaspectratio]{images/rev_boxplot_heights.png}
+  \end{center}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{block}{Three steps (body heights)}
+        \small
+        \begin{enumerate}\setlength{\itemsep}{0pt}
+          \item Box from $Q_1=162$ to $Q_3=175$, median line at $168$
+          \item Fences: $Q_1-1.5\cdot\text{IQR}$ and $Q_3+1.5\cdot\text{IQR}$
+          \item Whiskers: most extreme values inside the fences
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{exampleblock}{Reading it}
+        \small
+        Beyond the fences: outlier $198$. A long right whisker: the data
+        are \textbf{right-skewed}.
       \end{exampleblock}
     \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Quick check: describing data}
+  \begin{quickcheck}
+    \qa{Customer ratings from 1 (poor) to 5 (excellent): mean or median?}
+       {Median -- ordinal: the order is meaningful, the distances are not}
+    \qa{A billionaire joins a sample of incomes. Which measures barely move?}
+       {Median and IQR (robust); mean and $s$ jump}
+    \qa{$n=15$ sorted values: which one is $Q_1$?}
+       {$15\cdot0.25=3.75$, rounded up: the 4th value}
+    \qa{$Q_1=4$ and $Q_3=8$: is the value $15$ an outlier?}
+       {Yes -- upper fence $8+1.5\cdot4=14<15$}
+    \qa{Histogram: what shows the share of a class?}
+       {The \emph{area} of its bar: height $\times$ class width}
+  \end{quickcheck}
 \end{frame}
 
 % ============================================================================
@@ -715,63 +506,70 @@ links back to the outlier discussion on the boxplot slide.}
 % ============================================================================
 \section[Inference]{Statistical Inference (Part 3)}
 
-\subsection{Confidence intervals}
+\sectionopener{3}{What holds in the population -- and how sure are we?}{%
+  \item The sample mean varies; its spread is the standard error
+        $\sigma/\sqrt n$.
+  \item Confidence interval: estimate $\pm$ critical value $\times$ SE.
+  \item ``95\,\% confidence'' describes the procedure, not one interval.
+  \item Reject $H_0$ if $|T|>$ critical value -- equivalently, if $p<\alpha$.
+  \item Rejecting risks a Type I error ($\alpha$), keeping a Type II error
+        ($\beta$).}
+\note{Talk track (about 25 min): the caf\'e example runs through the whole
+section -- standard error, interval, test and $p$-value all use the same
+numbers.}
 
-\begin{frame}{From sample to population: the mean wobbles}
-  \begin{columns}[T]
-    \begin{column}{0.45\textwidth}
+\begin{frame}{The sample mean varies -- by one standard error}
+  \begin{columns}[c]
+    \begin{column}{0.44\textwidth}
       \begin{block}{Two worlds}
-        \small
-        \textbf{Population:} $\mu$, $\sigma$ -- fixed, unknown\\
-        \textbf{Sample:} $\bar x$, $s$ -- vary from sample to sample
+        \textbf{Population:} $\mu$, $\sigma$ -- fixed, unknown\\[2pt]
+        \textbf{Sample:} $\bar x$, $s$ -- change from sample to sample
       \end{block}
-      \begin{block}{Sampling distribution of $\bar X$}
-        \small
-        $E(\bar X)=\mu$, \quad $\mathrm{SE}(\bar X)=\sigma/\sqrt n$\\[2pt]
-        Normal data: $\bar X\sim N(\mu,\sigma^2/n)$ exactly; otherwise
-        approximately for $n\gtrsim30$ (\textbf{central limit theorem}).
+      \begin{block}{Distribution of $\bar X$}
+        Centre $\mu$, spread $\mathrm{SE}=\sigma/\sqrt n$\\[2pt]
+        Approximately normal for $n\gtrsim30$\\
+        (central limit theorem)
       \end{block}
     \end{column}
-    \begin{column}{0.52\textwidth}
-      \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{images/rev_single_vs_mean.png}
+    \begin{column}{0.53\textwidth}
+      \includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{images/rev_single_vs_mean.png}
     \end{column}
   \end{columns}
   \kernaussage{Standard \emph{deviation} = spread of the data; standard
   \emph{error} = spread of the estimate. A larger $n$ gives a smaller SE.}
 \end{frame}
-\note{Talk track (about 25 min for Part 3): the caf\'e example runs
-through the whole section -- interval, sample size, test, $p$-value and
-errors all use the same numbers.}
 
 \begin{frame}{Confidence interval: estimate $\pm$ critical value $\times$ SE}
   \[
-    \text{CI}_{1-\alpha} = \big[\;\underbrace{\bar{x}}_{\text{estimate}}
-       \;\pm\; \underbrace{z_{1-\alpha/2}\ \text{or}\ t_{1-\alpha/2,\,n-1}}_{\text{critical value}}
-       \cdot \underbrace{\mathrm{SE}}_{\text{standard error}}\;\big]
+    \Bigl[\;\underbrace{\bar{x}}_{\text{estimate}}
+       \;\pm\; \underbrace{t_{1-\alpha/2,\,n-1}}_{\text{critical value}}
+       \cdot \underbrace{s/\sqrt n}_{\text{standard error}}\;\Bigr]
   \]
+  {\centering\small $\sigma$ known: $z_{1-\alpha/2}$ and $\sigma/\sqrt n$
+  instead, e.g.\ $z_{0.975}=1.96$\par}
+  \medskip
   \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \begin{block}{$\sigma$ known}
-        $\bar x\pm z_{1-\alpha/2}\cdot\sigma/\sqrt n$, \quad $z_{0.975}=1.96$
-      \end{block}
-    \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{block}{$\sigma$ unknown (usual case)}
-        $\bar x\pm t_{1-\alpha/2,\,n-1}\cdot s/\sqrt n$ \
-        {\footnotesize (heavier tails)}
+      \begin{exampleblock}{Caf\'e: waiting times of $n=16$ customers}
+        $\bar x=4.2$\,min, \ $s=1.2$\,min, \ $t_{0.975;\,15}=2.1314$\\[2pt]
+        $\mathrm{SE}=1.2/\sqrt{16}=0.3$\\[2pt]
+        $\text{CI}_{0.95}=[\,4.2\pm2.1314\cdot0.3\,]=\mathbf{[\,3.56\,;\,4.84\,]}$
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{What makes it shorter (more precise)?}
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item lower confidence, smaller spread
+          \item larger $n$: $4\times n$ halves the length
+          \item margin of error $e$: plan with
+                $n\ge\bigl(z_{1-\alpha/2}\,\sigma/e\bigr)^2$, round up
+        \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
-  \begin{exampleblock}{Running example: waiting times in a caf\'e}
-    $n=16$ customers: $\bar x=4.2$\,min, $s=1.2$\,min, $\sigma$ unknown,
-    $t_{0.975;\,15}=2.1314$\\[3pt]
-    $\mathrm{SE}=1.2/\sqrt{16}=0.3$, \quad
-    margin of error $e=2.1314\cdot0.3=0.6394$\\[3pt]
-    $\text{CI}_{0.95}=[\,4.2\pm0.6394\,]=\mathbf{[\,3.56\,;\,4.84\,]}$\,min
-  \end{exampleblock}
 \end{frame}
 
-\begin{frame}{What does ``95\,\% confidence'' mean?}
+\begin{frame}{``95\,\% confidence'' describes the procedure, not one interval}
   \begin{columns}[c]
     \begin{column}{0.52\textwidth}
       \includegraphics[width=\textwidth,height=0.64\textheight,keepaspectratio]{../Part_3_Statistical_Inference/images/ci_20_simulation.png}\\
@@ -781,8 +579,8 @@ errors all use the same numbers.}
     \begin{column}{0.45\textwidth}
       \begin{exampleblock}{Correct}
         $\mu$ is a fixed number; the \emph{interval} is random. The
-        \textbf{procedure} covers $\mu$ in $95\,\%$ of all samples
-        (picture: $19$ of $20$).\\[3pt]
+        \textbf{procedure} covers $\mu$ in $95\,\%$ of all samples (here:
+        $19$ of $20$).\\[3pt]
         $[\,3.56\,;\,4.84\,]$ = the mean waiting times that are
         \textbf{compatible} with the data.
       \end{exampleblock}
@@ -793,107 +591,9 @@ errors all use the same numbers.}
   \end{columns}
 \end{frame}
 
-\begin{frame}{What drives the length -- and how large must $n$ be?}
-  \begin{block}{Length of the interval ($\sigma$ known)}
-    \centering
-    $L=2\cdot z_{1-\alpha/2}\cdot\dfrac{\sigma}{\sqrt n}$
-  \end{block}
-  \begin{columns}[T]
-    \begin{column}{0.44\textwidth}
-      \begin{itemize}\setlength{\itemsep}{1pt}
-        \item higher confidence level $\Rightarrow$ longer
-        \item larger spread $\sigma$ $\Rightarrow$ longer
-        \item larger $n$ $\Rightarrow$ shorter, with $1/\sqrt n$:
-              $4\times n$ halves $L$
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.53\textwidth}
-      \begin{block}{Planning the sample size}
-        Margin of error $e=z_{1-\alpha/2}\,\sigma/\sqrt n$, solved for $n$:\\[4pt]
-        \centering
-        $n\ \ge\ \Bigl(\dfrac{z_{1-\alpha/2}\,\sigma}{e}\Bigr)^{2}$
-        \quad (round \textbf{up})
-      \end{block}
-    \end{column}
-  \end{columns}
-  \begin{exampleblock}{Caf\'e: plan with $\sigma=1.2$\,min, $95\,\%$}
-    $e=0.5$\,min: \ $\bigl(\frac{1.96\cdot1.2}{0.5}\bigr)^2=22.13$
-    $\Rightarrow$ $n=\mathbf{23}$; \qquad
-    $e=0.25$\,min: \ $\bigl(\frac{1.96\cdot1.2}{0.25}\bigr)^2=88.51$
-    $\Rightarrow$ $n=\mathbf{89}$
-  \end{exampleblock}
-  \inworten{half the margin of error costs about four times the sample.}
-\end{frame}
-
-\subsection{Exercise: confidence interval}
-
-\begin{frame}{Exercise -- e-scooter range}
-  \begin{block}{Problem statement}
-    A rental company measures the range on one battery charge of $n=25$
-    e-scooters: $\bar x=42$\,km, $s=5$\,km. The ranges are approximately
-    normal; $\sigma$ is unknown.
-  \end{block}
-  \begin{enumerate}\setlength{\itemsep}{3pt}
-    \item[a)] Compute the $95\,\%$ confidence interval for the mean range
-              $\mu$.
-    \item[b)] A colleague says: ``With $95\,\%$ probability the mean range
-              lies in this interval.'' Correct the sentence.
-    \item[c)] Compute the $99\,\%$ confidence interval. Why is it longer?
-    \item[d)] For a new model the company plans with $\sigma=5$\,km. How
-              many scooters must be measured for a $95\,\%$ CI with a
-              margin of error of at most $e=1$\,km?
-    \item[e)] The manufacturer states a mean range of $45$\,km. Is this
-              value compatible with the data?
-  \end{enumerate}
-  \textbf{Hints:} $t_{0.975;\,24}=2.0639$, \ $t_{0.995;\,24}=2.7969$, \
-  $z_{0.975}=1.96$.
-\end{frame}
-\note{Exercise (5 min): a) to c) are pure recipe; b) and e) need words.
-Part e) prepares the duality on the next slides.}
-
-\begin{frame}{Solution (1/2) -- e-scooter range: a) to c)}
-  \begin{exampleblock}{a) Rule: $\bar x\pm t_{0.975;\,n-1}\cdot s/\sqrt n$}
-    $\mathrm{SE}=\frac{5}{\sqrt{25}}=1$, \quad $e=2.0639\cdot1=2.0639$\\[2pt]
-    $\Rightarrow$ \
-    $\text{CI}_{0.95}=[\,42\pm2.0639\,]=\mathbf{[\,39.94\,;\,44.06\,]}$\,km
-  \end{exampleblock}
-  \begin{exampleblock}{b) Correct reading}
-    The mean range $\mu$ is a fixed number -- it is either inside or not.
-    Correct: ``The \textbf{procedure} gives intervals that cover $\mu$ in
-    $95\,\%$ of all samples.'' The interval contains the mean ranges that
-    are compatible with the data.
-  \end{exampleblock}
-  \begin{exampleblock}{c) $99\,\%$: replace $2.0639$ by $t_{0.995;\,24}=2.7969$}
-    $\text{CI}_{0.99}=[\,42\pm2.7969\,]=\mathbf{[\,39.20\,;\,44.80\,]}$\,km.
-    More confidence needs a larger critical value -- the price is a longer,
-    less precise interval.
-  \end{exampleblock}
-\end{frame}
-
-\begin{frame}{Solution (2/2) -- e-scooter range: d) and e)}
-  \begin{exampleblock}{d) Rule: $n\ge(z_{1-\alpha/2}\,\sigma/e)^2$, rounded up}
-    \[
-      n\ \ge\ \Bigl(\frac{1.96\cdot5}{1}\Bigr)^{2}=9.8^2=96.04
-      \quad\Longrightarrow\quad n=\mathbf{97}\ \text{scooters}
-    \]
-    Always round \emph{up}: with $n=96$ the margin of error would be slightly
-    above $1$\,km.
-  \end{exampleblock}
-  \begin{exampleblock}{e) $45\notin[\,39.94\,;\,44.06\,]$}
-    $45$\,km is \textbf{not compatible} with the data at the $95\,\%$ level
-    -- not even with the $99\,\%$ interval $[\,39.20\,;\,44.80\,]$.\\[2pt]
-    The two-sided test of $H_0:\mu=45$ rejects as well:
-    $T=\frac{42-45}{1}=-3$, \ $|T|=3>2.0639$.
-  \end{exampleblock}
-  \kernaussage{Value outside the CI $\Leftrightarrow$ the two-sided test
-  rejects it -- the bridge to hypothesis tests.}
-\end{frame}
-
-\subsection{Hypothesis tests}
-
-\begin{frame}{Hypothesis test: the recipe in four steps}
+\begin{frame}{Hypothesis test: is the estimate too far from $\mu_0$?}
   \centering
-  \resizebox{\textwidth}{!}{%
+  \resizebox{0.94\textwidth}{!}{%
   \begin{tikzpicture}[node distance=6mm]
     \node[flowbox, text width=2.5cm] (h)
       {\footnotesize \textbf{1. Hypotheses}\\ $H_0:\mu=\mu_0$\\ $H_1:\mu\neq\mu_0$};
@@ -912,69 +612,48 @@ Part e) prepares the duality on the next slides.}
     \draw[flowarr] (d.north) to[out=90,in=180] (ja.west);
     \draw[flowarr] (d.south) to[out=-90,in=180] (nein.west);
   \end{tikzpicture}}
-  \vspace{0.6em}
-  \raggedright
-  \begin{itemize}\setlength{\itemsep}{3pt}
-    \item What you want to \textbf{establish} goes into $H_1$; the direction
-          follows from the question, never from the data. In this course:
-          two-sided, $H_1:\mu\neq\mu_0$.
-    \item $T$ counts how many standard errors $\bar x$ lies away from $\mu_0$.
-          $\sigma$ known: $Z=\frac{\bar x-\mu_0}{\sigma/\sqrt n}$ with
-          $z_{1-\alpha/2}$.
-    \item Fix the significance level $\alpha$ (typically $0.05$) \emph{before} looking at the data.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Caf\'e example: test and confidence interval agree}
-  \begin{columns}[T]
-    \begin{column}{0.53\textwidth}
-      \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{images/rev_cafe_test.png}
+  \par\vspace{4pt}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{images/rev_cafe_test.png}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \small
-      Does the mean waiting time differ from the $5$\,min used in the staff
-      planning? \ $\alpha=0.05$
-      \begin{exampleblock}{Test}
-        $H_0:\mu=5$ \ vs.\ $H_1:\mu\neq5$\\[3pt]
-        $T=\dfrac{4.2-5}{0.3}=\mathbf{-2.667}$\\[3pt]
-        $|T|=2.667>2.1314$ $\Rightarrow$ \textbf{reject} $H_0$
+    \begin{column}{0.49\textwidth}
+      \raggedright
+      \begin{exampleblock}{Caf\'e: does $\mu$ differ from $5$\,min?}
+        $H_0:\mu=5$ \ vs.\ $H_1:\mu\neq5$, \ $\alpha=0.05$\\[3pt]
+        $T=\dfrac{4.2-5}{0.3}=-2.667$\\[3pt]
+        $|T|=2.667>2.1314$ \ $\Rightarrow$ \ \textbf{reject} $H_0$
       \end{exampleblock}
+      {\small $T$ counts how many standard errors $\bar x$ lies away from
+      $\mu_0$.\par}
     \end{column}
   \end{columns}
-  \begin{block}{Duality: two readings of the same algebra}
-    Reject $H_0:\mu=5$ \ $\Leftrightarrow$ \ $5\notin\text{CI}_{0.95}=[\,3.56\,;\,4.84\,]$
-    \ $\Leftrightarrow$ \ $\bar x=4.2$ outside the acceptance region
-    $\mu_0\pm e=[\,4.36\,;\,5.64\,]$.
-  \end{block}
 \end{frame}
 
-\begin{frame}{The $p$-value}
-  \begin{columns}[T]
-    \begin{column}{0.53\textwidth}
-      \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{images/rev_cafe_pvalue.png}
+\begin{frame}{The $p$-value: how surprising are the data if $H_0$ is true?}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{images/rev_cafe_pvalue.png}
     \end{column}
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.47\textwidth}
       \begin{block}{Definition}
-        $p$ = probability, \emph{if $H_0$ were true}, of a test statistic
-        \textbf{at least as extreme} as the observed one -- two-sided: both
-        tails, $p=2\,F_{t,n-1}(-|T|)$.
+        The probability, \emph{if $H_0$ were true}, of a test statistic at
+        least as extreme as the observed one.
       \end{block}
-      \begin{alertblock}{Decision rule}
-        $p<\alpha$ $\Rightarrow$ reject $H_0$
+      \begin{exampleblock}{Reject $H_0$ if $p<\alpha$}
+        Caf\'e: $p=0.0176<0.05$ $\Rightarrow$ reject -- the same verdict as
+        $|T|>2.1314$ and as $5\notin[\,3.56\,;\,4.84\,]$.
+      \end{exampleblock}
+      \begin{alertblock}{It is not}
+        the probability that $H_0$ is true -- nor the size of the effect.
       \end{alertblock}
     \end{column}
   \end{columns}
-  \begin{exampleblock}{Caf\'e}
-    $p=0.0176<0.05$ $\Rightarrow$ reject (as with the critical value); \ at
-    $\alpha=0.01$: $p>0.01$ $\Rightarrow$ keep $H_0$.
-  \end{exampleblock}
-  {\footnotesize\textbf{Not:} the probability that $H_0$ is true. \ A small
-  $p$ shows strong evidence -- not a large or important effect.\par}
 \end{frame}
 
 \begin{frame}{Two ways to be wrong: Type I and Type II error}
   \begin{center}
-    \renewcommand{\arraystretch}{1.3}
+    \renewcommand{\arraystretch}{1.45}
     \begin{tabular}{lcc}
       \toprule
       \textbf{Decision} & \textbf{$H_0$ true} & \textbf{$H_0$ false}\\
@@ -990,95 +669,36 @@ Part e) prepares the duality on the next slides.}
   \end{center}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Type I: controllable}
-        $P(\text{reject }H_0\mid H_0\text{ true})=\alpha$, fixed in advance:
-        the critical value is computed under $H_0:\mu=\mu_0$ -- one single,
-        known distribution.
+      \begin{block}{Type I error: you choose it}
+        $P(\text{reject }H_0\mid H_0\text{ true})=\alpha$, fixed before
+        looking at the data.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Type II: not fixed in advance}
-        $\beta=P(\text{keep }H_0\mid H_1\text{ true})$ depends on the unknown
-        true $\mu$, on $n$, $\sigma$ and $\alpha$. Larger $n$
-        $\Rightarrow$ smaller $\beta$.
+      \begin{block}{Type II error: not fixed}
+        $\beta$ depends on the true $\mu$, on $n$, $\sigma$ and $\alpha$. A
+        larger $n$ gives a smaller $\beta$.
       \end{block}
     \end{column}
   \end{columns}
-  \medskip
-  \inworten{after ``reject'' only a Type I error is possible, after ``keep''
-  only a Type II error. The caf\'e test rejected: it can only have made a
-  Type I error.}
+  \kernaussage{After ``reject'' only a Type I error is possible, after
+  ``keep'' only a Type II error. ``Keep'' does not prove $H_0$.}
 \end{frame}
 
-\subsection{\texorpdfstring{Exercise: complete $t$-test}{Exercise: complete t-test}}
-
-\begin{frame}{Exercise -- bottling plant (complete two-sided $t$-test)}
-  \begin{block}{Problem statement}
-    A bottling plant fills bottles with a nominal content of $330$\,ml.
-    Quality control checks whether the mean content \emph{differs} from
-    $330$\,ml -- too little violates the label, too much wastes product.
-    Sample of $n=64$ bottles: $\bar x=330.6$\,ml, $s=2.0$\,ml, $\sigma$
-    unknown, significance level $\alpha=0.05$.
-  \end{block}
-  \begin{enumerate}\setlength{\itemsep}{2pt}
-    \item[a)] State the hypotheses.
-    \item[b)] Compute the test statistic $T$.
-    \item[c)] Make the test decision with the critical value.
-    \item[d)] Software reports $p=0.0194$. Interpret $p$ in one sentence and
-              decide at $\alpha=0.05$ and at $\alpha=0.01$.
-    \item[e)] Which error may the test in c) have made? How likely is it if
-              $H_0$ is true?
-    \item[f)] Same $\bar x$ and $s$, but only $n=16$ bottles: compute $T$ and
-              decide.
-  \end{enumerate}
-  \textbf{Hints:} $t_{0.975;\,63}=1.9983$, \ $t_{0.975;\,15}=2.1314$.
-\end{frame}
-\note{Exercise (6 min): a complete test from hypotheses to error type.
-Part f) shows that the same deviation can be significant or not,
-depending on $n$.}
-
-\begin{frame}{Solution (1/2) -- bottling plant: a) to c)}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{a) Hypotheses (two-sided)}
-        $H_0:\mu=330$ \ vs.\ $H_1:\mu\neq330$\\[2pt]
-        {\footnotesize Both directions matter; the direction follows from the
-        question, not from $\bar x>330$.\par}
-      \end{exampleblock}
-      \begin{exampleblock}{b) Rule: $T=\frac{\bar x-\mu_0}{s/\sqrt n}$}
-        $\mathrm{SE}=\frac{2.0}{\sqrt{64}}=0.25$, \quad
-        $T=\frac{330.6-330}{0.25}=\mathbf{2.40}$
-      \end{exampleblock}
-      \begin{exampleblock}{c) Rule: reject if $|T|>t_{0.975;\,63}$}
-        $|T|=2.40>1.9983$ $\Rightarrow$ \textbf{reject} $H_0$: the mean
-        content differs significantly from $330$\,ml.
-      \end{exampleblock}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{images/rev_bottling_test.png}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Solution (2/2) -- bottling plant: d) to f)}
-  \begin{exampleblock}{d) $p=0.0194$: reject at $\alpha=0.05$ ($p<\alpha$), keep $H_0$ at $\alpha=0.01$ ($p>\alpha$)}
-    If the mean content were exactly $330$\,ml, a deviation at least as large
-    as the observed one ($|T|\ge2.40$) would occur in only $1.94\,\%$ of all
-    samples.
-  \end{exampleblock}
-  \begin{exampleblock}{e) Type I error}
-    The test rejected, so only a \textbf{Type I error} is possible:
-    rejecting although $\mu=330$. If $H_0$ is true, this happens with
-    probability $\alpha=0.05$.
-  \end{exampleblock}
-  \begin{exampleblock}{f) $n=16$: $\mathrm{SE}=\frac{2.0}{\sqrt{16}}=0.5$, \ $T=\frac{0.6}{0.5}=1.20<2.1314$ $\Rightarrow$ keep $H_0$}
-    The same deviation of $0.6$\,ml is no longer significant: a smaller
-    sample gives a larger SE and a less powerful test.
-  \end{exampleblock}
-\begin{lstlisting}[aboveskip=2pt,belowskip=0pt]
-print(round(stats.t.ppf(0.975, df=63), 4))      # critical value: 1.9983
-print(round(2 * stats.t.sf(2.40, df=63), 4))    # p-value: 0.0194
-\end{lstlisting}
+\begin{frame}{Quick check: inference}
+  \begin{quickcheck}
+    \qa{$n=25$, $s=5$: what is the standard error of $\bar x$?}
+       {$5/\sqrt{25}=1$}
+    \qa{``$\mu$ lies in $[\,39.9\,;\,44.1\,]$ with probability $95\,\%$.''
+        Correct?}
+       {No -- the procedure covers $\mu$ in $95\,\%$ of samples}
+    \qa{How much larger must $n$ be to halve the length of a CI?}
+       {Four times -- the length shrinks with $1/\sqrt n$}
+    \qa{$p=0.03$: decision at $\alpha=0.05$ and at $\alpha=0.01$?}
+       {Reject at $5\,\%$, keep $H_0$ at $1\,\%$}
+    \qa{A test keeps $H_0$. Which error may it have made?}
+       {Only a Type II error}
+  \end{quickcheck}
 \end{frame}
 
 % ============================================================================
@@ -1086,13 +706,24 @@ print(round(2 * stats.t.sf(2.40, df=63), 4))    # p-value: 0.0194
 % ============================================================================
 \section[Regression]{Regression (Part 4)}
 
-\subsection{Correlation and least squares}
+\sectionopener{4}{How does $Y$ depend on $X$?}{%
+  \item $r$ measures the strength of a \emph{linear} association -- not
+        causation.
+  \item The least-squares slope is the average change in $Y$ per unit of $X$.
+  \item $R^2$ = share of the variation explained -- a description, not a
+        test.
+  \item Testing the slope: the recipe of Part~3 with $n-2$ degrees of freedom.
+  \item Multiple regression: each coefficient holds the other variables
+        fixed.}
+\note{Talk track (about 20 min): the online shop from Part 4 runs through the
+section; all numbers follow from $S_{xx}=10$, $S_{yy}=54$, $S_{xy}=20$ and
+the means.}
 
-\begin{frame}{Two metric variables: covariance and correlation}
-  \begin{columns}[T]
-    \begin{column}{0.44\textwidth}
-      \begin{tikzpicture}[baseline=(current bounding box.north)]
-        \begin{axis}[shopplot, width=6.7cm, height=4.7cm]
+\begin{frame}{Correlation: direction and strength of a linear association}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[shopplot]
           \draw[hsbigrau!80!black, dashed] (axis cs:3,16) -- (axis cs:3,34);
           \draw[hsbigrau!80!black, dashed] (axis cs:0,26) -- (axis cs:6,26);
           \node[hsbigruen, font=\Large\bfseries] at (axis cs:4.6,32) {$+$};
@@ -1104,37 +735,30 @@ print(round(2 * stats.t.sf(2.40, df=63), 4))    # p-value: 0.0194
           \shoppoints
         \end{axis}
       \end{tikzpicture}
-      \begin{alertblock}{Two limits}
-        \small $r$ measures only the \emph{linear} association -- and
-        association is not causation.
-      \end{alertblock}
     \end{column}
-    \begin{column}{0.54\textwidth}
-      \small\minlineskip
-      \begin{block}{Sums and measures}
-        $S_{xx}=\tsum(x_i-\bar x)^2$, \ $S_{yy}=\tsum(y_i-\bar y)^2$,\\
-        $S_{xy}=\tsum(x_i-\bar x)(y_i-\bar y)$, \quad $s_{xy}=\frac{S_{xy}}{n-1}$\\[3pt]
-        $r_{xy}=\dfrac{s_{xy}}{s_x\,s_y}=\dfrac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}$,
-        \quad $-1\le r_{xy}\le1$
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Correlation coefficient}
+        \minlineskip
+        $r_{xy}=\dfrac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}$, \quad $-1\le r_{xy}\le1$\\[3pt]
+        Points in the \textcolor{hsbigruen}{$+$} quadrants push $r$ up,
+        points in the \textcolor{hsbirot}{$-$} quadrants push it down.
       \end{block}
-      \begin{exampleblock}{Online shop (Part 4), $n=5$ months}
-        $S_{xx}=10$, $S_{yy}=54$, $S_{xy}=20$\\[2pt]
-        $r_{xy}=\frac{20}{\sqrt{10\cdot54}}=\mathbf{0.8607}$: strong, positive
+      \begin{exampleblock}{Online shop, $n=5$ months}
+        $r_{xy}=\frac{20}{\sqrt{10\cdot54}}=\mathbf{0.86}$: strong, positive
+        ($|r|>0.8$)
       \end{exampleblock}
-      {\footnotesize Rule of thumb for $|r_{xy}|$:\\
-      $>0.8$ strong, \ $0.5$ to $0.8$ moderate, \ $<0.5$ weak\par}
+      \begin{alertblock}{Two limits}
+        Only \emph{linear} association -- and association is not causation.
+      \end{alertblock}
     \end{column}
   \end{columns}
 \end{frame}
-\note{Talk track (about 23 min for Part 4): the online shop from Part 4
-returns; all formulas need only the sums $S_{xx}$, $S_{yy}$, $S_{xy}$ and
-the means.}
 
-\begin{frame}{The least-squares line}
-  \begin{columns}[T]
-    \begin{column}{0.44\textwidth}
-      \begin{tikzpicture}[baseline=(current bounding box.north)]
-        \begin{axis}[shopplot, width=6.7cm, height=5.8cm]
+\begin{frame}{The least-squares line and how to read it}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[shopplot]
           \residualsof{\shoplist}{20}{2}{hsbirot, very thick}
           \addplot[hsbiblau, thick, domain=0:6, samples=2] {20+2*x};
           \shoppoints
@@ -1145,326 +769,128 @@ the means.}
         \end{axis}
       \end{tikzpicture}
     \end{column}
-    \begin{column}{0.54\textwidth}
-      \small\minlineskip
-      \begin{block}{Model, fitted value, residual}
-        $y_i=\beta_0+\beta_1x_i+u_i$, \quad $\hat y_i=\hat\beta_0+\hat\beta_1x_i$,
-        \quad $\hat u_i=y_i-\hat y_i$
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Minimise $\sum\hat u_i^{\,2}$ with $\hat u_i=y_i-\hat y_i$}
+        \minlineskip
+        $\hat\beta_1=\dfrac{S_{xy}}{S_{xx}}=\dfrac{20}{10}=\mathbf{2}$, \quad
+        $\hat\beta_0=\bar y-\hat\beta_1\bar x=\mathbf{20}$
       \end{block}
-      \begin{block}{Least squares: minimise $\sum\hat u_i^{\,2}$}
-        \[
-          \hat\beta_1=\frac{S_{xy}}{S_{xx}}=\frac{s_{xy}}{s_x^2},
-          \qquad
-          \hat\beta_0=\bar y-\hat\beta_1\,\bar x
-        \]
-      \end{block}
-      \begin{exampleblock}{Online shop}
-        $\hat\beta_1=\frac{20}{10}=\mathbf{2}$, \quad
-        $\hat\beta_0=26-2\cdot3=\mathbf{20}$\\[2pt]
-        $\Rightarrow$ \ $\hat y=20+2x$
+      \begin{exampleblock}{Reading $\hat y=20+2x$}
+        \small
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item $+1000$\,EUR advertising goes along with $+2000$\,EUR revenue
+                \textbf{on average}
+          \item Predict only inside the data range ($x$ from $1$ to $5$)
+          \item Residual = observed $-$ fitted: month 4: $30-28=+2$
+          \item An association -- no causal claim
+        \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
-  \inworten{the OLS line passes through the centroid $(\bar x,\bar y)$, and
-  its residuals add up to $0$: $-1+2-2+2-1=0$.}
 \end{frame}
 
-\begin{frame}{Interpretation, prediction and residuals}
-  \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Slope $\hat\beta_1=2$}
-        $1000$\,EUR more advertising goes along with $2000$\,EUR more
-        revenue \textbf{on average}.
-      \end{block}
-      \begin{block}{Intercept $\hat\beta_0=20$}
-        Value of the line at $x=0$: $20\,000$\,EUR. But $x=0$ was not
-        observed (data: $1$ to $5$) -- interpret with care.
-      \end{block}
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \begin{block}{Prediction: insert $x$ into the line}
-        $x=3.5$: \ $\hat y=20+2\cdot3.5=\mathbf{27}$, i.e.\ $27\,000$\,EUR
-        (\emph{inside} the data range).\\[2pt]
-        $x=20$: extrapolation -- not trustworthy.
-      \end{block}
-      \begin{block}{Residual = observed $-$ fitted}
-        Month 4: $\hat u_4=30-28=\mathbf{+2}$: $2000$\,EUR \emph{more} than
-        the line predicts (point above the line).
-      \end{block}
-    \end{column}
-  \end{columns}
-  \begin{alertblock}{No causal statement}
-    The line describes an association. Whether advertising \emph{causes} the
-    revenue cannot be read from observational data.
-  \end{alertblock}
-\end{frame}
-
-\begin{frame}{Goodness of fit: the coefficient of determination $R^2$}
+\begin{frame}{$R^2$: the share of the variation the line explains}
+  \begin{center}
+  \begin{tikzpicture}[x=0.2cm]
+    \fill[hsbiblau!75] (0,0) rectangle (40,0.8);
+    \fill[hsbirot!45] (40,0) rectangle (54,0.8);
+    \draw[hsbiblaudunkel, thick] (0,0) rectangle (54,0.8);
+    \draw[hsbiblaudunkel, thick] (40,0) -- (40,0.8);
+    \node[white, font=\small\bfseries] at (20,0.4) {ESS $=40$};
+    \node[font=\small\bfseries] at (47,0.4) {RSS $=14$};
+    \node[font=\footnotesize, text=hsbiblaudunkel, anchor=north] at (20,-0.08)
+      {explained by the line: $\tsum(\hat y_i-\bar y)^2$};
+    \node[font=\footnotesize, text=hsbirot!90!black, anchor=north] at (47,-0.08)
+      {residual: $\tsum\hat u_i^{\,2}$};
+    \draw[decorate, decoration={brace, amplitude=5pt}, thick, hsbigrau!90!black]
+      (0,0.95) -- (54,0.95) node[midway, above=6pt, font=\small, text=black]
+      {TSS $=\tsum(y_i-\bar y)^2=54$: total variation of the revenue};
+  \end{tikzpicture}
+  \end{center}
   \begin{columns}[T]
     \begin{column}{0.53\textwidth}
-      \begin{block}{Sum-of-squares decomposition}
-        \[
-          \underbrace{\tsum(y_i-\bar y)^2}_{\text{TSS}}
-          =\underbrace{\tsum(\hat y_i-\bar y)^2}_{\text{ESS (explained)}}
-          +\underbrace{\tsum\hat u_i^{\,2}}_{\text{RSS (residual)}}
-        \]
-      \end{block}
       \begin{block}{Coefficient of determination}
-        \[
-          R^2=\frac{\text{ESS}}{\text{TSS}}=1-\frac{\text{RSS}}{\text{TSS}}
-          \;\bigl(=r_{xy}^2\bigr),
-          \qquad \text{ESS}=\hat\beta_1\,S_{xy}
-        \]
+        $R^2=\dfrac{\text{ESS}}{\text{TSS}}=1-\dfrac{\text{RSS}}{\text{TSS}}
+        =\dfrac{40}{54}=\mathbf{0.74}$\\[3pt]
+        Simple regression: $R^2=r_{xy}^2=0.86^2$
       \end{block}
     \end{column}
     \begin{column}{0.43\textwidth}
       \begin{exampleblock}{Online shop}
-        $\text{TSS}=54$, \ $\text{ESS}=2\cdot20=40$\\[2pt]
-        $\text{RSS}=54-40=14$\\[2pt]
-        $R^2=\frac{40}{54}=\mathbf{0.7407}=0.8607^2$
-      \end{exampleblock}
-      \begin{center}
-        \footnotesize\renewcommand{\arraystretch}{1.15}
-        \begin{tabular}{@{}ll@{}}
-          \toprule
-          \textbf{$R^2$} & \textbf{Assessment}\\
-          \midrule
-          $<0.6$ & weak fit\\
-          $0.6$ to $<0.8$ & moderate fit\\
-          $\ge0.8$ & good fit\\
-          \bottomrule
-        \end{tabular}
-      \end{center}
-    \end{column}
-  \end{columns}
-  \medskip
-  \inworten{advertising explains $74\,\%$ of the variation of the revenue --
-  a moderate fit. $R^2$ describes the fit; it is not a test.}
-\end{frame}
-
-\subsection{Exercise: regression from sums}
-
-\begin{frame}{Exercise -- bike rental (1): the regression line}
-  \begin{block}{Problem statement}
-    A bike rental station records on five days (day $1$ to $5$) the hours of
-    sunshine $x$ and the number of bikes rented $y$:
-    \begin{center}
-      \begin{tabular}{lccccc}
-        \toprule
-        Sunshine $x_i$ (hours) & 2 & 4 & 6 & 8 & 10\\
-        Bikes rented $y_i$ & 16 & 15 & 19 & 23 & 27\\
-        \bottomrule
-      \end{tabular}
-    \end{center}
-    Given: $\bar x=6$, \ $\bar y=20$, \ $S_{xx}=40$, \ $S_{yy}=100$, \
-    $S_{xy}=60$.
-  \end{block}
-  \begin{enumerate}\setlength{\itemsep}{0pt}
-    \item[a)] Compute the correlation coefficient $r_{xy}$ and assess it.
-    \item[b)] Compute the OLS line $\hat y=\hat\beta_0+\hat\beta_1x$.
-    \item[c)] Interpret the slope. What about the intercept?
-    \item[d)] Compute $R^2$ in two ways and assess the fit.
-    \item[e)] Predict the rentals on a day with $5$ hours of sunshine and
-              compute the residual of day 2.
-  \end{enumerate}
-\end{frame}
-\note{Exercise (5 min): everything follows from the given sums. Check
-$R^2=r_{xy}^2$ as a control.}
-
-\begin{frame}{Solution (1/2) -- bike rental (1): correlation and OLS line}
-  \begin{columns}[T]
-    \begin{column}{0.44\textwidth}
-      \begin{tikzpicture}[baseline=(current bounding box.north)]
-        \begin{axis}[bikeplot, width=6.7cm, height=5.6cm]
-          \residualsof{\bikelist}{11}{1.5}{hsbirot, very thick}
-          \addplot[hsbiblau, thick, domain=0:11, samples=2] {11+1.5*x};
-          \bikepoints
-          \addplot[only marks, mark=square*, mark size=2.8pt, hsbiorange] coordinates {(6,20)};
-          \node[hsbiorange!85!black, font=\footnotesize, anchor=north west, fill=white, inner sep=1pt] at (axis cs:6.2,19.5) {$(6,20)$};
-          \node[hsbiblau, font=\footnotesize, anchor=south east, fill=white, inner sep=1pt] at (axis cs:10.8,28.3) {$\hat y=11+1.5x$};
-        \end{axis}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \small\minlineskip
-      \begin{exampleblock}{a) Rule: $r_{xy}=S_{xy}/\sqrt{S_{xx}S_{yy}}$}
-        $r_{xy}=\frac{60}{\sqrt{40\cdot100}}=\frac{60}{63.2456}=\mathbf{0.9487}$:
-        strong, positive
-      \end{exampleblock}
-      \begin{exampleblock}{b) Rule: $\hat\beta_1=S_{xy}/S_{xx}$, \ $\hat\beta_0=\bar y-\hat\beta_1\bar x$}
-        $\hat\beta_1=\frac{60}{40}=\mathbf{1.5}$, \quad
-        $\hat\beta_0=20-1.5\cdot6=\mathbf{11}$\\[2pt]
-        $\Rightarrow$ \ $\hat y=11+1.5\,x$
-      \end{exampleblock}
-      \begin{exampleblock}{c) Interpretation}
-        One more hour of sunshine goes along with $1.5$ more rentals
-        \textbf{on average}. $\hat\beta_0=11$: $x=0$ lies outside the
-        data range $2$ to $10$ (extrapolation).
+        Advertising explains $74\,\%$ of the variation in revenue: a
+        moderate fit ($0.6\le R^2<0.8$).
       \end{exampleblock}
     \end{column}
   \end{columns}
+  \kernaussage{$R^2$ describes the fit -- it is not a test.}
 \end{frame}
 
-\begin{frame}{Solution (2/2) -- bike rental (1): $R^2$, prediction and residual}
-  \begin{exampleblock}{d) Rule: $R^2=\text{ESS}/\text{TSS}$ with $\text{ESS}=\hat\beta_1 S_{xy}$ -- or $R^2=r_{xy}^2$}
-    $\text{ESS}=1.5\cdot60=90$, \ $\text{TSS}=S_{yy}=100$ \ $\Rightarrow$ \
-    $R^2=\frac{90}{100}=\mathbf{0.90}$; \quad check: $0.9487^2=0.90$ \checkmark\\[2pt]
-    Or with $\text{RSS}=100-90=10$: \ $R^2=1-\frac{10}{100}=0.90$.\\[2pt]
-    \textbf{Good fit} ($\ge0.8$): sunshine explains $90\,\%$ of the variation
-    in the rentals.
-  \end{exampleblock}
-  \begin{exampleblock}{e) Prediction and residual}
-    $x=5$: \ $\hat y=11+1.5\cdot5=\mathbf{18.5}$ bikes (inside the range
-    $2$ to $10$).\\[2pt]
-    Day 2: \ $\hat y_2=11+1.5\cdot4=17$, \ $\hat u_2=y_2-\hat y_2=15-17=\mathbf{-2}$:
-    two bikes \emph{fewer} than predicted.
-  \end{exampleblock}
-  \begin{alertblock}{Typical mistake}
-    Residual the wrong way round: $\hat u_i=y_i-\hat y_i$ (observed minus
-    fitted), so a point \emph{below} the line has a negative residual.
-  \end{alertblock}
-\end{frame}
-
-\subsection{Inference and multiple regression}
-
-\begin{frame}{Inference for the slope: the recipe of Part~3 once more}
-  \begin{block}{Residual standard error and standard error of the slope}
-    \centering
-    $\hat\sigma=\sqrt{\text{RSS}/(n-2)}$, \qquad
-    $\mathrm{SE}(\hat\beta_1)=\hat\sigma/\sqrt{S_{xx}}$
-  \end{block}
-  \begin{center}
-    \footnotesize\renewcommand{\arraystretch}{1.1}
-    \begin{tabular}{lcc}
-      \toprule
-      & \textbf{Part 3: mean} & \textbf{Part 4: slope}\\
-      \midrule
-      Estimate & $\bar x$ & $\hat\beta_1$\\
-      Standard error & $s/\sqrt n$ & $\hat\sigma/\sqrt{S_{xx}}$\\
-      Test statistic & $T=(\bar x-\mu_0)/\mathrm{SE}$ & $T=(\hat\beta_1-0)/\mathrm{SE}$\\
-      Reject (two-sided) if & $|T|>t_{1-\alpha/2,\,n-1}$ & $|T|>t_{1-\alpha/2,\,n-2}$\\
-      Confidence interval & $\bar x\pm t_{1-\alpha/2,\,n-1}\,\mathrm{SE}$ & $\hat\beta_1\pm t_{1-\alpha/2,\,n-2}\,\mathrm{SE}$\\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{exampleblock}{Online shop: $\text{RSS}=14$, $n=5$, $S_{xx}=10$}
-    \small
-    $\hat\sigma=\sqrt{14/3}=2.1602$, \quad $\mathrm{SE}=2.1602/\sqrt{10}=0.6831$,
-    \quad $T=2/0.6831=2.928<3.1824=t_{0.975;\,3}$\\
-    $\Rightarrow$ keep $H_0:\beta_1=0$ -- despite $R^2=0.74$: five months
-    give an imprecise slope (large SE).
-  \end{exampleblock}
-\end{frame}
-
-\begin{frame}[fragile]{Reading a regression output in Python}
+\begin{frame}[fragile]{Is the slope significant? The recipe of Part~3 again}
 \begin{lstlisting}[aboveskip=0pt,belowskip=2pt]
-reg = smf.ols("revenue ~ advertising", data=shop).fit()
-print(reg.summary())                                       # excerpt
+reg = smf.ols("revenue ~ advertising", data=shop).fit()  # reg.summary(), excerpt:
 \end{lstlisting}
-\begin{lstlisting}[style=Pyout,aboveskip=0pt,belowskip=4pt]
-Dep. Variable:                revenue   R-squared:                       0.741
-No. Observations:                   5   Adj. R-squared:                  0.654
-===============================================================================
+\begin{lstlisting}[style=Pyout,aboveskip=0pt,belowskip=2pt]
                   coef    std err          t      P>|t|      [0.025      0.975]
--------------------------------------------------------------------------------
 Intercept      20.0000      2.266      8.827      0.003      12.790      27.210
 advertising     2.0000      0.683      2.928      0.061      -0.174       4.174
 \end{lstlisting}
   \begin{center}
-    \footnotesize\renewcommand{\arraystretch}{1.12}
-    \begin{tabular}{@{}ll@{}}
+    \small\renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{@{}lll@{}}
       \toprule
-      \texttt{coef}, \texttt{std err} & $\hat\beta_j$ and $\mathrm{SE}(\hat\beta_j)$: \ $\hat\beta_1=2$, $\mathrm{SE}=0.683$\\
-      \texttt{t} & $T=\hat\beta_j/\mathrm{SE}$ for $H_0:\beta_j=0$: \ $2/0.683=2.928$\\
-      \texttt{P>|t|} & two-sided $p$-value: \ $0.061>0.05$ $\Rightarrow$ not significant at $5\,\%$\\
-      \texttt{[0.025\ \ 0.975]} & $95\,\%$ CI for $\beta_j$: \ $[-0.174\,;\,4.174]$ contains $0$ -- the same verdict\\
-      \texttt{R-squared} & $R^2=0.741$ \ (adjusted $R^2$: for comparing models of different size)\\
+      \textbf{Column} & \textbf{Meaning} & \textbf{Online shop}\\
+      \midrule
+      \texttt{coef}, \texttt{std err} & $\hat\beta_1$ and $\mathrm{SE}(\hat\beta_1)=\hat\sigma/\sqrt{S_{xx}}$ & $2$ and $0.683$\\
+      \texttt{t} & $T=\hat\beta_1/\mathrm{SE}$, \ df $=n-2$ & $2.928<t_{0.975;\,3}=3.182$\\
+      \texttt{P>|t|} & two-sided $p$-value & $0.061>0.05$: not significant\\
+      \texttt{[0.025\ \ 0.975]} & $95\,\%$ CI for $\beta_1$ & $[-0.17\,;\,4.17]$ contains $0$: same verdict\\
       \bottomrule
     \end{tabular}
   \end{center}
+  \kernaussage{$R^2=0.74$, yet not significant: five months give an imprecise
+  slope. A good fit is not the same as a significant effect.}
 \end{frame}
 
-\begin{frame}{Multiple regression in one slide}
-  \begin{block}{Model}
-    \[
-      y_i=\beta_0+\beta_1x_{i1}+\dots+\beta_px_{ip}+u_i,
-      \qquad t\text{-tests with } n-p-1 \text{ degrees of freedom}
-    \]
-  \end{block}
-  \begin{itemize}\setlength{\itemsep}{4pt}
-    \item \textbf{Ceteris paribus:} $\hat\beta_j$ = expected change in $Y$
-          per unit of $X_j$, \emph{holding all other variables fixed}.
-    \item \textbf{Confounding:} the simple and the multiple slope can differ
-          completely. Advertising data: newspaper alone $0.0547$
-          ($p=0.001$), together with TV and radio $-0.0010$ ($p=0.86$).
-    \item \textbf{$F$-test} of $H_0:\beta_1=\dots=\beta_p=0$: is
-          \emph{any} variable useful? First this check, then the $t$-tests.
-    \item \textbf{Adjusted $R^2$} for comparing models of different size
-          ($R^2$ never falls when a variable is added).
-    \item \textbf{Dummies:} $K$ categories $\to$ $K-1$ dummies; each
-          coefficient is the difference to the baseline category.
-  \end{itemize}
+\begin{frame}{Multiple regression: each coefficient holds the others fixed}
+  \begin{columns}[c]
+    \begin{column}{0.43\textwidth}
+      \centering
+      % panel (b) of the Part 4 figure: the newspaper slope with its 95 % CI
+      \includegraphics[trim={438bp 0 0 0},clip,width=\textwidth,height=0.62\textheight,keepaspectratio]{../Part_4_Regression/images/reg_ad_confounding.png}\\[2pt]
+      {\scriptsize Advertising data (Part~4): slope of the newspaper budget
+      with its $95\,\%$ CI.\par}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \begin{block}{Ceteris paribus}
+        In $y=\beta_0+\beta_1x_1+\dots+\beta_px_p+u$, $\hat\beta_j$ is the
+        average change in $Y$ per unit of $X_j$, all other variables held
+        fixed.
+      \end{block}
+      \begin{alertblock}{Confounding}
+        Alone, newspaper looks useful ($0.055$, $p=0.001$); next to TV and
+        radio it vanishes ($-0.001$, $p=0.86$): it only borrowed the effect
+        of radio.
+      \end{alertblock}
+      {\small\textbf{Also:} $F$-test first, adjusted $R^2$ to compare
+      models, $K-1$ dummies for $K$ categories.\par}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\subsection{Exercise: significance of the slope}
-
-\begin{frame}{Exercise -- bike rental (2): is the effect significant?}
-  \begin{block}{Problem statement}
-    From exercise (1): $\hat y=11+1.5\,x$ with $n=5$ days, $S_{xx}=40$ and
-    $\text{RSS}=10$.
-  \end{block}
-  \begin{enumerate}\setlength{\itemsep}{3pt}
-    \item[a)] Compute the residual standard error $\hat\sigma$.
-    \item[b)] Compute the standard error $\mathrm{SE}(\hat\beta_1)$.
-    \item[c)] Test $H_0:\beta_1=0$ against $H_1:\beta_1\neq0$ at the
-              significance level $\alpha=0.05$.
-    \item[d)] Compute the $95\,\%$ confidence interval for $\beta_1$ and
-              relate it to c).
-    \item[e)] With the data of a whole season, the station fits
-              \texttt{rentals $\sim$ sunshine + weekend} (\texttt{weekend}
-              $=1$ on Saturdays and Sundays, $0$ otherwise) and gets
-              $\hat\beta_{\text{weekend}}=4.0$ ($p<0.001$). Interpret this
-              coefficient.
-  \end{enumerate}
-  \textbf{Hint:} $t_{0.975;\,3}=3.1824$.
-\end{frame}
-\note{Exercise (5 min): the recipe of Part 3 with $n-2$ degrees of
-freedom. Contrast with the online shop afterwards.}
-
-\begin{frame}{Solution (1/2) -- bike rental (2): a) to c)}
-  \begin{exampleblock}{a) Rule: $\hat\sigma=\sqrt{\text{RSS}/(n-2)}$}
-    $\hat\sigma=\sqrt{\frac{10}{5-2}}=\sqrt{3.3333}=\mathbf{1.8257}$ bikes:
-    the typical distance of a day from the line ($n-2$: two coefficients
-    estimated).
-  \end{exampleblock}
-  \begin{exampleblock}{b) Rule: $\mathrm{SE}(\hat\beta_1)=\hat\sigma/\sqrt{S_{xx}}$}
-    $\mathrm{SE}(\hat\beta_1)=\frac{1.8257}{\sqrt{40}}=\frac{1.8257}{6.3246}=\mathbf{0.2887}$
-  \end{exampleblock}
-  \begin{exampleblock}{c) Rule: $T=\hat\beta_1/\mathrm{SE}(\hat\beta_1)$, reject if $|T|>t_{0.975;\,n-2}$}
-    $T=\frac{1.5}{0.2887}=\mathbf{5.196}>3.1824$ $\Rightarrow$ \textbf{reject}
-    $H_0$: sunshine and rentals are significantly related ($p=0.014$).
-  \end{exampleblock}
-  \inworten{online shop: $R^2=0.74$, not significant; bike rental:
-  $R^2=0.90$, significant -- both with $n=5$.}
-\end{frame}
-
-\begin{frame}{Solution (2/2) -- bike rental (2): d) and e)}
-  \begin{exampleblock}{d) Rule: $\hat\beta_1\pm t_{0.975;\,n-2}\cdot\mathrm{SE}(\hat\beta_1)$}
-    $e=3.1824\cdot0.2887=0.9187$ \ $\Rightarrow$ \
-    $\text{CI}_{0.95}=[\,1.5\pm0.9187\,]=\mathbf{[\,0.58\,;\,2.42\,]}$\\[3pt]
-    $0\notin\text{CI}$ $\Leftrightarrow$ $H_0:\beta_1=0$ is rejected in c)
-    (duality). Each extra hour of sunshine goes along with between $0.6$ and
-    $2.4$ more rentals.
-  \end{exampleblock}
-  \begin{exampleblock}{e) A dummy coefficient}
-    \textbf{Holding the hours of sunshine fixed}, on a weekend day about $4$
-    more bikes are rented on average than on a weekday (the baseline). The
-    dummy shifts the line up by $4$; $p<0.001$: the difference is
-    significant.
-  \end{exampleblock}
-  \kernaussage{Report the estimate \emph{and} its confidence interval --
-  the CI shows the size of the effect, the test only whether it is
-  distinguishable from $0$.}
+\begin{frame}{Quick check: regression}
+  \begin{quickcheck}
+    \qa{Ice-cream sales and sunburns: $r=0.9$. Does ice cream cause sunburn?}
+       {No -- an association; the common cause is sunshine}
+    \qa{$\hat y=11+1.5x$ ($x$: hours of sunshine, $y$: bikes rented). Read the
+        slope.}
+       {$+1$ hour of sunshine: $1.5$ more rentals on average}
+    \qa{Same line: at $x=4$ we observe $y=15$. What is the residual?}
+       {$\hat y=17$, so $\hat u=15-17=-2$ (point below the line)}
+    \qa{Simple regression with $r=0.9$: what is $R^2$?}
+       {$0.9^2=0.81$}
+    \qa{$R^2=0.74$, yet $p=0.061$ for the slope. A contradiction?}
+       {No -- $R^2$ describes the fit; with $n=5$ the SE is large}
+  \end{quickcheck}
 \end{frame}
 
 % ============================================================================
@@ -1472,111 +898,80 @@ freedom. Contrast with the online shop afterwards.}
 % ============================================================================
 \section[Classification]{Classification (Part 5)}
 
-\subsection{Conditional probability and logistic regression}
+\sectionopener{5}{Yes or no -- and how good is the rule?}{%
+  \item The condition sets the denominator: $P(A\mid B)\neq P(B\mid A)$.
+  \item Logistic regression is linear on the log-odds scale; $\hat p$ stays
+        between $0$ and $1$.
+  \item $e^{\hat\beta_1}$ multiplies the \emph{odds}, not the probability.
+  \item A threshold turns $\hat p$ into decisions; with rare positives,
+        accuracy misleads.
+  \item The ROC curve shows all thresholds at once; evaluate on test data.}
+\note{Talk track (about 15 min): conditional probability first, then the
+model that estimates it, then the decision and its evaluation.}
 
-\begin{frame}{Two-way tables and conditional probability}
-  \begin{columns}[T]
-    \begin{column}{0.46\textwidth}
+\begin{frame}{Conditional probability: the condition sets the denominator}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
       \centering
-      \textbf{Default data} ($n=10\,000$ customers)\\[3pt]
-      \small\renewcommand{\arraystretch}{1.15}
+      \textbf{Default data} ($n=10\,000$ customers)\\[5pt]
+      \renewcommand{\arraystretch}{1.35}
       \begin{tabular}{@{}l|cc|c@{}}
         \toprule
-        & no default & default & Total\\
+        & no default & \cellcolor{hsbiorange!22}default & Total\\
         \midrule
-        non-student & $6850$ & $206$ & $7056$\\
-        student & $2817$ & \textcolor{hsbiorange!85!black}{$\mathbf{127}$} & $2944$\\
+        non-student & $6850$ & \cellcolor{hsbiorange!22}$206$ & $7056$\\
+        \rowcolor{hsbiblau!14}student & $2817$ & \cellcolor{hsbiorange!55}$\mathbf{127}$ & $\mathbf{2944}$\\
         \midrule
-        Total & $9667$ & $333$ & $10\,000$\\
+        Total & $9667$ & \cellcolor{hsbiorange!22}$\mathbf{333}$ & $10\,000$\\
         \bottomrule
       \end{tabular}
-      \vspace{6pt}
-      \begin{block}{Definition: $P(A\mid B)=P(A\cap B)/P(B)$}
-        \small
-        \textbf{joint}: cell$/n$; \quad \textbf{marginal}: total$/n$\\
-        \textbf{conditional}: cell$/$row or column total
-      \end{block}
     \end{column}
-    \begin{column}{0.50\textwidth}
-      \small
-      \begin{exampleblock}{Change the denominator}
-        $P(\text{default}\mid\text{student})=\frac{127}{2944}=\mathbf{0.0431}$\\
-        $P(\text{default}\mid\text{non-student})=\frac{206}{7056}=0.0292$\\[2pt]
-        $P(\text{student}\mid\text{default})=\frac{127}{333}=\mathbf{0.381}$
-      \end{exampleblock}
-      \begin{exampleblock}{Independent? $P(A\cap B)=P(A)\,P(B)$?}
-        $0.0333\cdot0.2944=0.0098\neq0.0127$ $\Rightarrow$ no
-      \end{exampleblock}
+    \begin{column}{0.45\textwidth}
+      \colorbox{hsbiblau!14}{\parbox{0.94\linewidth}{%
+        \textbf{Among the students} (row)\\[2pt]
+        $P(\text{default}\mid\text{student})=\frac{127}{2944}=\mathbf{0.043}$}}\\[8pt]
+      \colorbox{hsbiorange!22}{\parbox{0.94\linewidth}{%
+        \textbf{Among the defaulters} (column)\\[2pt]
+        $P(\text{student}\mid\text{default})=\frac{127}{333}=\mathbf{0.381}$}}\\[8pt]
+      {\small Independent? $P(A\cap B)=P(A)\,P(B)$:\\
+      $0.0333\cdot0.2944=0.0098\neq0.0127$ $\Rightarrow$ no\par}
     \end{column}
   \end{columns}
   \kernaussage{Classification estimates $p(x)=P(Y=1\mid X=x)$ -- for a
   metric $x$ this needs a model.}
 \end{frame}
-\note{Talk track (about 10 min for Part 5): conditional probability
-first, then the model that estimates it, then the decision and its
-evaluation.}
 
-\begin{frame}{Why not linear regression? Odds and log-odds}
+\begin{frame}{Logistic regression: a straight line on the log-odds scale}
   \begin{center}
-    \includegraphics[width=0.9\textwidth,height=0.46\textheight,keepaspectratio]{../Part_5_Classification/images/cls_linear_vs_logistic.png}
+    \includegraphics[width=0.9\textwidth,height=0.41\textheight,keepaspectratio]{../Part_5_Classification/images/cls_linear_vs_logistic.png}
   \end{center}
   \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \small
-      A straight line predicts ``probabilities'' below $0$ or above $1$. The
-      logistic curve stays in $(0,1)$ and has the S-shape of the data.
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Odds and log-odds}
-        \small\minlineskip
-        $\text{odds}=\frac{p}{1-p}\in(0,\infty)$\\[2pt]
-        $\text{log-odds}=\log\frac{p}{1-p}\in(-\infty,\infty)$\\[2pt]
-        e.g.\ $p=0.8$: odds $4$ (``4 to 1''), log-odds $1.386$
+    \begin{column}{0.53\textwidth}
+      \begin{block}{Model: $x\ \to\ \eta\ \to\ \hat p$}
+        \minlineskip
+        $\eta=\log\frac{p}{1-p}=\beta_0+\beta_1x$, \quad
+        $p=\frac{e^{\eta}}{1+e^{\eta}}\in(0,1)$\\[3pt]
+        {\small Balance $2000$\,\$: $\hat\eta=-10.65+0.0055\cdot2000=0.35$,
+        \ $\hat p=\mathbf{0.587}$}
       \end{block}
     \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Logistic regression: model and interpretation}
-  \begin{block}{Model: linear on the log-odds scale, estimated by maximum likelihood}
-    \[
-      \log\frac{p(x)}{1-p(x)}=\eta=\beta_0+\beta_1x
-      \qquad\Longleftrightarrow\qquad
-      p(x)=\frac{e^{\eta}}{1+e^{\eta}}
-    \]
-  \end{block}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \begin{block}{Three ways to read $\hat\beta_1$}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Reading $\hat\beta_1$}
         \textbf{Sign:} direction of the effect on $p$\\[2pt]
-        \textbf{Log-odds:} $+\hat\beta_1$ per unit of $x$\\[2pt]
-        \textbf{Odds ratio} $e^{\hat\beta_1}$: factor by which the
-        \emph{odds} change per unit of $x$
+        \textbf{Odds ratio} $e^{\hat\beta_1}$: factor on the \emph{odds}
+        per unit of $x$
       \end{block}
     \end{column}
-    \begin{column}{0.49\textwidth}
-      \begin{exampleblock}{Default and balance}
-        $\hat\eta=-10.65+0.0055\cdot\text{balance}$\\[2pt]
-        balance $2000$\,\$: \ $\hat\eta=0.35$\\[1pt]
-        $\hat p=\frac{e^{0.35}}{1+e^{0.35}}=\mathbf{0.587}$\\[1pt]
-        $+1000$\,\$: \ odds $\times\,e^{5.5}\approx245$
-      \end{exampleblock}
-    \end{column}
   \end{columns}
-  \smallskip
-  \inworten{the odds ratio is constant; the change in the
-  \emph{probability} is not -- it depends on where on the S-curve you start.
-  Inference as before: $Z=\hat\beta_j/\mathrm{SE}(\hat\beta_j)\approx N(0,1)$.}
 \end{frame}
 
-\subsection{Decisions and evaluation}
-
-\begin{frame}{From probability to decision: the confusion matrix}
-  \textbf{Rule:} $\hat y=1$ if $\hat p(x)>t$; \ $t=0.5$ means $\hat\eta>0$.
-  Choosing $t$ is a business decision.
-  \medskip
+\begin{frame}{Accuracy can mislead: read the whole confusion matrix}
+  \begin{center}
+    \textbf{Rule:} $\hat y=1$ if $\hat p(x)>t$ \ ($t=0.5$ means
+    $\hat\eta>0$) -- choosing $t$ is a business decision.
+  \end{center}
   \begin{columns}[c]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.46\textwidth}
       \centering
       \begin{tikzpicture}[font=\small,
           cell/.style={minimum width=2.3cm,minimum height=1.1cm,draw=black!45,align=center}]
@@ -1593,46 +988,40 @@ evaluation.}
       \end{tikzpicture}\\[2pt]
       {\footnotesize Default data, $t=0.5$, $n=10\,000$}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \small\renewcommand{\arraystretch}{1.25}
+    \begin{column}{0.50\textwidth}
+      \small\renewcommand{\arraystretch}{1.3}
       \begin{tabular}{@{}lll@{}}
         \toprule
         \textbf{Measure} & \textbf{Formula} & \textbf{Here}\\
         \midrule
         Accuracy & $(\mathrm{TP}+\mathrm{TN})/n$ & $0.973$\\
-        Sensitivity & $\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$ & $0.315$\\
+        Sensitivity & $\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$ & $\mathbf{0.315}$\\
         Specificity & $\mathrm{TN}/(\mathrm{TN}+\mathrm{FP})$ & $0.996$\\
         Precision & $\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$ & $0.724$\\
         \bottomrule
-      \end{tabular}\\[3pt]
-      {\footnotesize Sensitivity: share of the actual positives found;
-      precision: share of the alarms that are correct.\par}
+      \end{tabular}\\[4pt]
+      {\footnotesize Sensitivity: share of the actual positives found.\\
+      Precision: share of the alarms that are correct.\par}
     \end{column}
   \end{columns}
-  \medskip
-  \inworten{$97.3\,\%$ accuracy -- yet $228$ of $333$ defaulters are missed.
-  Saying ``no'' to everybody would already give $96.7\,\%$.}
+  \kernaussage{$97.3\,\%$ accuracy -- yet $228$ of $333$ defaulters are
+  missed. Saying ``no'' to everybody would already give $96.7\,\%$.}
 \end{frame}
 
-\begin{frame}{Threshold, ROC curve and honest evaluation}
+\begin{frame}{The ROC curve shows every threshold at once}
   \begin{columns}[c]
     \begin{column}{0.42\textwidth}
-      \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{../Part_5_Classification/images/cls_roc.png}
+      \includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{../Part_5_Classification/images/cls_roc.png}
     \end{column}
     \begin{column}{0.55\textwidth}
-      \small
-      \begin{itemize}\setlength{\itemsep}{3pt}
-        \item \textbf{Threshold trade-off:} a lower $t$ catches more
-              positives (sensitivity $\uparrow$) at the price of more false
-              alarms (specificity $\downarrow$).
-        \item \textbf{ROC curve:} $(1-\text{specificity},\ \text{sensitivity})$
-              for every threshold; the diagonal is random guessing.
-        \item \textbf{AUC} $=0.950$: a random defaulter gets a higher
-              $\hat p$ than a random non-defaulter in $95\,\%$ of all pairs.
-              Changing $t$ moves \emph{along} the curve; it never changes
-              the AUC.
-        \item \textbf{Base rate:} the rarer the positives, the lower the
-              precision -- many alarms come from the huge majority.
+      \begin{itemize}\setlength{\itemsep}{6pt}
+        \item \textbf{Trade-off:} a lower threshold $t$ finds more positives
+              (sensitivity $\uparrow$) at the price of more false alarms
+              (specificity $\downarrow$).
+        \item \textbf{ROC curve:} one point per threshold; the diagonal is
+              random guessing.
+        \item \textbf{AUC $=0.95$:} rates the model over all thresholds --
+              changing $t$ moves \emph{along} the curve.
         \item \textbf{Honest evaluation:} fit on training data, evaluate on
               test data the model has not seen.
       \end{itemize}
@@ -1640,85 +1029,20 @@ evaluation.}
   \end{columns}
 \end{frame}
 
-\subsection{Exercise}
-
-\begin{frame}{Exercise -- churn at a streaming service}
-  \begin{block}{Problem statement}
-    A logistic regression of churn ($Y=1$: the customer cancels) on the
-    number of complaints in the last year gives
-    $\hat\eta=-3+0.5\cdot\text{complaints}$.
-  \end{block}
-  \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \small
-      \begin{enumerate}\setlength{\itemsep}{2pt}
-        \item[a)] Compute $\hat p$ for a customer with $4$ complaints.
-        \item[b)] Compute and interpret the odds ratio $e^{0.5}$.
-        \item[c)] With $t=0.5$: from how many complaints on is a customer
-                  classified as ``churn''?
-        \item[d)] For the test data on the right, compute accuracy,
-                  sensitivity, specificity and precision.
-        \item[e)] A colleague: ``Predicting `no churn' for everybody gives
-                  an even higher accuracy.'' Check and comment.
-      \end{enumerate}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \centering
-      \textbf{Test data} ($n=1000$)\\[3pt]
-      \footnotesize\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
-      \begin{tabular}{@{}l|cc|c@{}}
-        \toprule
-        & pred.\ no & pred.\ churn & Total\\
-        \midrule
-        actual no & $810$ & $90$ & $900$\\
-        actual churn & $40$ & $60$ & $100$\\
-        \midrule
-        Total & $850$ & $150$ & $1000$\\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-  \end{columns}
-\end{frame}
-\note{Exercise (5 min): a) to c) on the model, d) and e) on the
-evaluation. Part e) is the base-rate trap in a nutshell.}
-
-\begin{frame}{Solution (1/2) -- churn: a) to c)}
-  \begin{exampleblock}{a) Pipeline: $x\to\hat\eta\to\hat p$}
-    $\hat\eta=-3+0.5\cdot4=-1$, \qquad
-    $\hat p=\dfrac{e^{-1}}{1+e^{-1}}=\dfrac{0.3679}{1.3679}=\mathbf{0.2689}$
-  \end{exampleblock}
-  \begin{exampleblock}{b) Odds ratio $e^{0.5}=\mathbf{1.6487}$}
-    Each extra complaint multiplies the \textbf{odds} of churn by $1.65$
-    ($+65\,\%$) -- \emph{not} the probability.
-  \end{exampleblock}
-  \begin{exampleblock}{c) Rule: $\hat p>0.5$ $\Leftrightarrow$ $\hat\eta>0$}
-    $-3+0.5\cdot c>0$ $\Leftrightarrow$ $c>6$ $\Rightarrow$ from
-    $\mathbf{7}$ complaints on (at $c=6$: $\hat p=0.5$, not $>0.5$).
-  \end{exampleblock}
-  \begin{alertblock}{Typical mistake}
-    Reading $\hat\eta=-1$ as a probability -- the log-odds must first pass
-    through the logistic function.
-  \end{alertblock}
-\end{frame}
-
-\begin{frame}{Solution (2/2) -- churn: d) and e)}
-  \begin{exampleblock}{d) TP $=60$, FN $=40$, FP $=90$, TN $=810$}
-    \renewcommand{\arraystretch}{1.5}
-    \begin{tabular}{@{}ll@{}}
-      Accuracy $=\frac{60+810}{1000}=\mathbf{0.87}$ \qquad\qquad &
-      Sensitivity $=\frac{60}{60+40}=\mathbf{0.60}$\\
-      Specificity $=\frac{810}{810+90}=\mathbf{0.90}$ &
-      Precision $=\frac{60}{60+90}=\mathbf{0.40}$
-    \end{tabular}
-  \end{exampleblock}
-  \begin{exampleblock}{e) The colleague is right -- and the comparison is misleading}
-    ``Always no'': accuracy $=\frac{900}{1000}=0.90>0.87$, but sensitivity
-    $=0$: not a single churner is found. With a base rate of only $10\,\%$,
-    accuracy says little; judge a classifier by sensitivity, specificity and
-    precision -- and by the costs of the two errors.
-  \end{exampleblock}
-  \inworten{precision $0.40$: only $40\,\%$ of the flagged customers really
-  churn -- the rare class produces many false alarms.}
+\begin{frame}{Quick check: classification}
+  \begin{quickcheck}
+    \qa{$127$ of $2944$ students default. Which probability is $127/2944$?}
+       {$P(\text{default}\mid\text{student})$: the condition is the
+        denominator}
+    \qa{$\hat\eta=-1$: what is $\hat p$?}
+       {$e^{-1}/(1+e^{-1})=0.27$}
+    \qa{Odds ratio $e^{0.5}=1.65$ per complaint: what rises by $65\,\%$?}
+       {The \emph{odds} of churn -- not the probability}
+    \qa{$10\,\%$ of the customers churn. Accuracy of ``always no''?}
+       {$90\,\%$ -- yet sensitivity $0$: not one churner is found}
+    \qa{The threshold $t$ is lowered. What happens?}
+       {Sensitivity up, specificity down; the AUC stays the same}
+  \end{quickcheck}
 \end{frame}
 
 % ============================================================================
@@ -1726,41 +1050,49 @@ evaluation. Part e) is the base-rate trap in a nutshell.}
 % ============================================================================
 \section[Wrap-up]{Wrap-up}
 
-\subsection{The common recipe and classic pitfalls}
-
 \begin{frame}{One recipe behind Parts 3 to 5}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Test statistic}
+        \centering
+        $T=\dfrac{\text{estimate}-\text{hypothesised value}}{\text{standard error}}$
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Confidence interval}
+        \centering
+        \vphantom{$\dfrac{1}{2}$}estimate $\pm$ critical value $\times$ standard error
+      \end{block}
+    \end{column}
+  \end{columns}
   \begin{center}
-    \small\renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{@{}lcccc@{}}
+    \small\renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}llcc@{}}
       \toprule
-      \textbf{Situation} & \textbf{Estimate} & \textbf{SE} & \textbf{$T$ under $H_0$} & \textbf{Confidence interval}\\
+      \textbf{Situation} & \textbf{Estimate} & \textbf{Standard error} & \textbf{Critical value}\\
       \midrule
-      Mean, $\sigma$ known (Part 3) & $\bar x$ & $\sigma/\sqrt n$ & $N(0,1)$ & $\bar x\pm z_{1-\alpha/2}\,\mathrm{SE}$\\
-      Mean, $\sigma$ unknown (Part 3) & $\bar x$ & $s/\sqrt n$ & $t_{n-1}$ & $\bar x\pm t_{1-\alpha/2,\,n-1}\,\mathrm{SE}$\\
-      Slope (Part 4) & $\hat\beta_1$ & $\hat\sigma/\sqrt{S_{xx}}$ & $t_{n-2}$ & $\hat\beta_1\pm t_{1-\alpha/2,\,n-2}\,\mathrm{SE}$\\
-      Logistic coefficient (Part 5) & $\hat\beta_j$ & from the output & $\approx N(0,1)$ & $\hat\beta_j\pm z_{1-\alpha/2}\,\mathrm{SE}$\\
+      Mean, $\sigma$ known (Part 3) & $\bar x$ & $\sigma/\sqrt n$ & $z_{1-\alpha/2}$\\
+      Mean, $\sigma$ unknown (Part 3) & $\bar x$ & $s/\sqrt n$ & $t_{1-\alpha/2,\,n-1}$\\
+      Slope (Part 4) & $\hat\beta_1$ & $\hat\sigma/\sqrt{S_{xx}}$ & $t_{1-\alpha/2,\,n-2}$\\
+      Logistic coefficient (Part 5) & $\hat\beta_j$ & from the output & $z_{1-\alpha/2}$\\
       \bottomrule
     \end{tabular}
   \end{center}
-  \begin{block}{Test statistic -- always the same idea}
-    \centering
-    $T=\dfrac{\text{estimate}-\text{hypothesised value}}{\text{standard error}}$
-  \end{block}
   \kernaussage{Reject $H_0$ \ $\Leftrightarrow$ \ $|T|>$ critical value \
-  $\Leftrightarrow$ \ $p<\alpha$ \ $\Leftrightarrow$ \ value outside the CI}
+  $\Leftrightarrow$ \ $p<\alpha$ \ $\Leftrightarrow$ \ hypothesised value
+  outside the CI}
 \end{frame}
-\note{Talk track (about 5 min for the wrap-up): one table, one formula,
-one chain of equivalences. The formula overview and the self-check are
-for self-study.}
+\note{Talk track (about 5 min): one recipe, one list of pitfalls, one
+self-check. The self-check is for self-study before the exam.}
 
 \begin{frame}{Classic pitfalls -- final checklist}
   \small
   \begin{center}
-    \renewcommand{\arraystretch}{1.22}
+    \renewcommand{\arraystretch}{1.3}
     \begin{tabular}{@{}ll@{}}
       \toprule
-      \textbf{Forbidden sentence \ \textcolor{hsbirot}{$\times$}} &
-      \textbf{Correct version \ \textcolor{hsbigruen}{$\checkmark$}}\\
+      \textbf{Wrong \ \textcolor{hsbirot}{$\times$}} &
+      \textbf{Right \ \textcolor{hsbigruen}{$\checkmark$}}\\
       \midrule
       ``The mean is the typical value.'' &
         With outliers or skew, the robust median is.\\
@@ -1783,77 +1115,6 @@ for self-study.}
   \end{center}
 \end{frame}
 
-\subsection{Formula overview and self-check}
-
-\begin{frame}{Formula overview (1/2): describing data and inference}
-  \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Describing data (Parts 1--2)}
-        \small\minlineskip
-        $\bar x=\frac1n\tsum x_i$, \quad $\tilde x=x_{(\lceil0.5\cdot n\rceil)}$,
-        \quad $x_p=x_{(\lceil n\cdot p\rceil)}$\\[3pt]
-        $s^2=\frac{1}{n-1}\tsum(x_i-\bar x)^2$, \quad $s=\sqrt{s^2}$, \quad
-        $v=s/\bar x$\\[3pt]
-        $R=x_{(n)}-x_{(1)}$, \quad $\text{IQR}=Q_3-Q_1$\\[3pt]
-        Fences: $Q_1-1.5\cdot\text{IQR}$, \ $Q_3+1.5\cdot\text{IQR}$\\[3pt]
-        $F(x)$ = share $\le x$; \ histogram height $=f_j/\Delta x_j$
-      \end{block}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Inference (Part 3)}
-        \small\minlineskip
-        $\mathrm{SE}=\sigma/\sqrt n$ \ (or $s/\sqrt n$)\\[3pt]
-        CI: $\bar x\pm z_{1-\alpha/2}\frac{\sigma}{\sqrt n}$ \ or \
-        $\bar x\pm t_{1-\alpha/2,\,n-1}\frac{s}{\sqrt n}$\\[3pt]
-        Sample size: $n\ge(z_{1-\alpha/2}\,\sigma/e)^2$, round up\\[3pt]
-        $Z=\frac{\bar x-\mu_0}{\sigma/\sqrt n}$, \quad
-        $T=\frac{\bar x-\mu_0}{s/\sqrt n}$\\[3pt]
-        Reject if $|T|>t_{1-\alpha/2,\,n-1}$, or if $p<\alpha$\\[3pt]
-        $p=2\,F_{t,n-1}(-|T|)$\\[3pt]
-        $P(\text{Type I})=\alpha$, \ $P(\text{Type II})=\beta$
-      \end{block}
-    \end{column}
-  \end{columns}
-  \vfill
-  {\footnotesize Key quantiles: $z_{0.95}=1.645$, \ $z_{0.975}=1.96$, \
-  $z_{0.995}=2.576$; $t$-quantiles depend on the degrees of freedom.\par}
-\end{frame}
-
-\begin{frame}{Formula overview (2/2): regression and classification}
-  \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Regression (Part 4)}
-        \small\minlineskip
-        $r_{xy}=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}$, \quad
-        $\hat\beta_1=\frac{S_{xy}}{S_{xx}}$, \quad
-        $\hat\beta_0=\bar y-\hat\beta_1\bar x$\\[3pt]
-        $\hat y_i=\hat\beta_0+\hat\beta_1x_i$, \quad $\hat u_i=y_i-\hat y_i$\\[3pt]
-        $\text{TSS}=\text{ESS}+\text{RSS}$, \ $\text{ESS}=\hat\beta_1S_{xy}$\\[3pt]
-        $R^2=\frac{\text{ESS}}{\text{TSS}}=1-\frac{\text{RSS}}{\text{TSS}}=r_{xy}^2$\\[3pt]
-        $\hat\sigma=\sqrt{\frac{\text{RSS}}{n-2}}$, \quad
-        $\mathrm{SE}(\hat\beta_1)=\frac{\hat\sigma}{\sqrt{S_{xx}}}$\\[3pt]
-        $T=\frac{\hat\beta_1}{\mathrm{SE}(\hat\beta_1)}\sim t_{n-2}$, \quad
-        CI: $\hat\beta_1\pm t_{1-\alpha/2,\,n-2}\,\mathrm{SE}$
-      \end{block}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Classification (Part 5)}
-        \small\minlineskip
-        $P(A\mid B)=\frac{P(A\cap B)}{P(B)}$; \ independent:
-        $P(A\cap B)=P(A)P(B)$\\[3pt]
-        $\text{odds}=\frac{p}{1-p}$, \quad
-        $\log\frac{p(x)}{1-p(x)}=\beta_0+\beta_1x$\\[3pt]
-        $p(x)=\frac{e^{\eta}}{1+e^{\eta}}$, \quad odds ratio $e^{\beta_1}$\\[3pt]
-        $\hat y=1$ if $\hat p(x)>t$ \ ($t=0.5$: $\hat\eta>0$)\\[3pt]
-        Accuracy $\frac{\mathrm{TP}+\mathrm{TN}}{n}$, \
-        sensitivity $\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}}$\\[3pt]
-        Specificity $\frac{\mathrm{TN}}{\mathrm{TN}+\mathrm{FP}}$, \
-        precision $\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}}$
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
 \begin{frame}{Self-check: can you \ldots?}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
@@ -1864,8 +1125,8 @@ for self-study.}
       \end{itemize}
       \textbf{\textcolor{hsbiblau}{Describing data}}
       \begin{itemize}\setlength{\itemsep}{0pt}
-        \item[$\square$] compute $\bar x$, $\tilde x$, quartiles, $s$ and $v$?
-        \item[$\square$] draw and read a boxplot, ECDF, histogram?
+        \item[$\square$] compute $\bar x$, $\tilde x$, quartiles and $s$?
+        \item[$\square$] read a boxplot, ECDF and histogram?
       \end{itemize}
       \textbf{\textcolor{hsbiblau}{Inference}}
       \begin{itemize}\setlength{\itemsep}{0pt}
@@ -1878,14 +1139,14 @@ for self-study.}
       \small
       \textbf{\textcolor{hsbiblau}{Regression}}
       \begin{itemize}\setlength{\itemsep}{0pt}
-        \item[$\square$] compute $r$, the OLS line, $R^2$, $\hat y$, $\hat u$?
+        \item[$\square$] compute $r$, the OLS line, $R^2$, $\hat y$ and $\hat u$?
         \item[$\square$] interpret the slope (no causal claim)?
-        \item[$\square$] test the slope, give its CI, read the output?
+        \item[$\square$] test the slope and read the Python output?
       \end{itemize}
       \textbf{\textcolor{hsbiblau}{Classification}}
       \begin{itemize}\setlength{\itemsep}{0pt}
         \item[$\square$] compute conditional probabilities?
-        \item[$\square$] compute $\hat p$, interpret an odds ratio?
+        \item[$\square$] compute $\hat p$ and interpret an odds ratio?
         \item[$\square$] evaluate a confusion matrix (base rate)?
       \end{itemize}
     \end{column}

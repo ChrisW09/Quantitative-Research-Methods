@@ -8,15 +8,15 @@
 #   rev_ecdf_heights.png        body heights: empirical CDF
 #   rev_hist_heights.png        body heights: density histogram
 #   rev_boxplot_heights.png     body heights: labelled boxplot with fences
-#   rev_boxplot_processing.png  exercise "processing times": boxplot
+#   rev_boxplot_processing.png  processing times: boxplot (mean vs. median)
 #   rev_single_vs_mean.png      single values vs. the mean of n = 16
 #   rev_cafe_test.png           two-sided t-test: rejection regions, T
 #   rev_cafe_pvalue.png         two-sided p-value as two tail areas
-#   rev_bottling_test.png       exercise "bottling plant": test picture
 #
-# The regression scatter plots, the roadmap and the confusion matrix are
-# drawn directly in the .tex file (pgfplots / TikZ). The figures re-used
-# from Parts 3 and 5 are read from their image folders.
+# The regression scatter plots, the R^2 bar, the roadmap, the quantile
+# strip and the confusion matrix are drawn directly in the .tex file
+# (pgfplots / TikZ). The figures re-used from Parts 3, 4 and 5 are read
+# from their image folders.
 #
 # All boxplots use the course quartiles x_(ceil(n*p)) (drawn with
 # Axes.bxp from exactly these statistics, not with plt.boxplot, which
@@ -328,8 +328,3 @@ ax.set_ylabel("Density")
 tidy(ax)
 fig.tight_layout()
 save(fig, "rev_cafe_pvalue.png")
-
-# ---- exercise: bottling plant, T = 2.4, df = 63 -------------------------
-t63 = stats.t.ppf(0.975, 63)
-test_picture(63, t63, 2.4, "rev_bottling_test.png", obs_label="observed\n$T = 2.40$",
-             obs_xy=(3.25, 0.31))
